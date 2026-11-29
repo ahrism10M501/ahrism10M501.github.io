@@ -16,9 +16,7 @@ export const legacyRedirects = {
 };
 
 // 예전 Twinkle 은 한 페이지에 모여 있었고 /twinkle/#<파일 이름> 으로 가리켰다.
+// 2026-11-29 에 agentDrivenDev·leader·responsibility 는 지웠다: 그 주소는 twinkle 폴더 창만 연다.
 export const legacyTwinkleHashes = {
   "2026-04-25-memorycraft": "/twinkle/2026/memorycraft/",
-  "2026-04-27-agentDrivenDev": "/twinkle/2026/agent-driven-dev/",
-  "2026-04-28-leader": "/twinkle/2026/leader/",
-  "2026-04-28-responsibility": "/twinkle/2026/responsibility/",
 };

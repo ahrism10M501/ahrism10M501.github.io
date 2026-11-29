@@ -60,6 +60,32 @@ function fetchPage(url: string): Promise<Document> {
 export function initWindowManager() {
   const layer = document.getElementById("windows")!;
   const dockList = document.querySelector<HTMLUListElement>(".dock-windows")!;
+
+  // 독의 열린 창 줄: 넘치면 스크롤되고, 가려진 쪽 끝을 흐리게 한다
+  const horizontalDock = () => getComputedStyle(dockList).overflowX === "auto";
+  const updateDockFade = () => {
+    const h = horizontalDock();
+    const pos = h ? dockList.scrollLeft : dockList.scrollTop;
+    const max = h ? dockList.scrollWidth - dockList.clientWidth : dockList.scrollHeight - dockList.clientHeight;
+    dockList.classList.toggle("more-start", pos > 2);
+    dockList.classList.toggle("more-end", pos < max - 2);
+  };
+  dockList.addEventListener("scroll", updateDockFade, { passive: true });
+  new ResizeObserver(updateDockFade).observe(dockList);
+  new MutationObserver(updateDockFade).observe(dockList, { childList: true });
+  // 페이지 전체가 움직이지 않도록 scrollIntoView 대신 목록 안에서만 스크롤
+  const revealInDock = (li: HTMLElement) => {
+    const h = horizontalDock();
+    const start = h ? li.offsetLeft : li.offsetTop;
+    const size = h ? li.offsetWidth : li.offsetHeight;
+    const view = h ? dockList.clientWidth : dockList.clientHeight;
+    const pos = h ? dockList.scrollLeft : dockList.scrollTop;
+    const pad = 16;
+    let next = pos;
+    if (start - pad < pos) next = start - pad;
+    else if (start + size + pad > pos + view) next = start + size + pad - view;
+    if (next !== pos) dockList.scrollTo({ [h ? "left" : "top"]: Math.max(0, next), behavior: reduced() ? "auto" : "smooth" });
+  };
   const wins: Win[] = [];
   let z = 10;
   let uid = 0;
@@ -141,6 +167,7 @@ export function initWindowManager() {
       w.el.classList.toggle("is-focused", on);
       w.dock.querySelector("button")!.classList.toggle("is-focused", on);
     }
+    revealInDock(win.dock);
     syncLocation(win, mode);
   }
   function focusTop(mode: "replace" | "none" = "replace") {
@@ -647,7 +674,7 @@ export function initWindowManager() {
     history.replaceState({ path: win.path, url: win.url }, "", location.href);
   }
 
-  // 예전 Twinkle 주소 /twinkle/#2026-04-27-agentDrivenDev → 그 노트를 연다
+  // 예전 Twinkle 주소 /twinkle/#2026-04-25-memorycraft → 그 노트를 연다
   const legacyHash = decodeURIComponent(location.hash.slice(1));
   const legacyTarget = location.pathname === "/twinkle/" ? (legacyTwinkleHashes as Record<string, string>)[legacyHash] : undefined;
   if (legacyTarget && pathOfUrl.has(legacyTarget)) {

@@ -137,7 +137,7 @@ test.describe('desktop shell', () => {
 
   test('every page builds a window without broken images', async ({ page }) => {
     const errors = collectErrors(page);
-    for (const url of ['./home/', './posts/2026/nn1/', './posts/2026/nn2/', './posts/2026/nn3/', './cv/', './cv/files/', './twinkle/2026/leader/']) {
+    for (const url of ['./home/', './posts/2026/nn1/', './posts/2026/nn2/', './posts/2026/nn3/', './cv/', './cv/files/', './twinkle/2026/memorycraft/', './twinkle/2026/draft/']) {
       await page.goto(url);
       await expect(page.locator('.window')).toHaveCount(1);
     }
@@ -158,6 +158,50 @@ test.describe('narrow screen', () => {
   });
 });
 
+test.describe('dock with many windows', () => {
+  const PATHS = ['~/posts', '~/twinkle', '~/projects', '~/cv', 'app:terminal', 'app:settings', '~/images', '~/files', '~/posts/2026'];
+  async function openMany(page) {
+    await page.goto('./');
+    for (const path of PATHS) {
+      await page.evaluate((path) => window.dispatchEvent(new CustomEvent('shell:open', { detail: { path } })), path);
+      await expect(page.locator('.dock-windows li')).toHaveCount(PATHS.indexOf(path) + 1);
+    }
+  }
+  const layout = (page) => page.evaluate(() => {
+    const d = document.querySelector('.dock'), w = document.querySelector('.dock-windows');
+    const g = document.querySelector('.dock-grid').getBoundingClientRect();
+    const a = document.querySelector('.dock-apps .dock-item').getBoundingClientRect();
+    const f = w.querySelector('.is-focused').getBoundingClientRect(), wr = w.getBoundingClientRect();
+    return {
+      dockFits: d.scrollWidth <= d.clientWidth && d.scrollHeight <= d.clientHeight,
+      pinnedOnScreen: a.left >= 0 && a.top >= 0,
+      gridOnScreen: g.right <= innerWidth && g.bottom <= innerHeight,
+      focusedVisible: f.left >= wr.left - 1 && f.right <= wr.right + 1 && f.top >= wr.top - 1 && f.bottom <= wr.bottom + 1,
+      listScrolls: w.scrollWidth > w.clientWidth || w.scrollHeight > w.clientHeight,
+    };
+  });
+  const ok = { dockFits: true, pinnedOnScreen: true, gridOnScreen: true, focusedVisible: true, listScrolls: true };
+
+  test('phone: the window list scrolls sideways, pinned apps and show-desktop stay put', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    await openMany(page);
+    await expect.poll(() => layout(page)).toEqual(ok);
+    await page.evaluate(() => document.querySelector('.dock-windows').scrollTo({ left: 0 }));
+    await page.locator('.dock-windows .dock-item').first().tap();
+    await expect(page.locator('.window.is-focused .window-title')).toHaveText('posts');
+    await ctx.close();
+  });
+
+  test('short desktop screen: the window list scrolls vertically', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 560 } });
+    const page = await ctx.newPage();
+    await openMany(page);
+    await expect.poll(() => layout(page)).toEqual(ok);
+    await ctx.close();
+  });
+});
+
 test.describe('site plumbing', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -173,8 +217,12 @@ test.describe('site plumbing', () => {
       await expect(page).toHaveURL(to);
       await expect(page.locator('.window')).toHaveCount(1);
     }
-    await page.goto('./twinkle/#2026-04-27-agentDrivenDev');
-    await expect(page).toHaveURL(/\/twinkle\/2026\/agent-driven-dev\/$/);
+    await page.goto('./twinkle/#2026-04-25-memorycraft');
+    await expect(page).toHaveURL(/\/twinkle\/2026\/memorycraft\/$/);
+    // 지운 Twinkle 의 예전 주소는 twinkle 폴더에 머문다 (404 아님)
+    await page.goto('./twinkle/#2026-04-28-leader');
+    await expect(page).toHaveURL(/\/twinkle\/(#.*)?$/);
+    await expect(page.locator('.window.app-files .window-title')).toHaveText('twinkle');
   });
 
   test('folders show their README and emblem; cv.pdf is built and opens', async ({ page }) => {
