@@ -107,8 +107,8 @@ Uses Claude Code, OpenAI Codex, and Google Antigravity daily as core development
 | Certification / Test | Issuer | Result | Date |
 |---|---|---|---|
 | Advanced Data Analytics Semi-Professional (ADsP) | Korea Data Agency | Certified | 2025.06 |
+| TOEIC | ETS | 715 | 2025.03 |
 | SQL Developer (SQLD) | Korea Data Agency | Certified | 2024.12 |
-| TOEIC | ETS | 715 | 2024.03 |
 
 ## Skills
 
