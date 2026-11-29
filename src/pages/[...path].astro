@@ -3,7 +3,8 @@
 import Desktop from "../layouts/Desktop.astro";
 import Window from "../components/Window.astro";
 import FilesView from "../components/FilesView.astro";
-import DocView from "../components/DocView.astro";
+import EditorView from "../components/EditorView.astro";
+import NotebookView from "../components/NotebookView.astro";
 import { getVfs, walk, findNode, parentPath, type VDir, type VNode } from "../lib/vfs";
 import { iconFor } from "../lib/icons";
 
@@ -27,8 +28,8 @@ const docTitle = node.type === "file" && node.title ? node.title : title;
       <FilesView dir={node} ancestors={ancestors} />
     </Window>
   ) : (
-    <Window path={node.path} url={node.url} title={title} docTitle={docTitle} kind={node.kind} icon={iconFor(node.kind)} app="doc">
-      <DocView file={node} />
+    <Window path={node.path} url={node.url} title={title} docTitle={docTitle} kind={node.kind} icon={iconFor(node.kind)} app={node.kind === "ipynb" ? "notebook" : "editor"}>
+      {node.kind === "ipynb" ? <NotebookView file={node} /> : <EditorView file={node} />}
     </Window>
   )}
 </Desktop>

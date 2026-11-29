@@ -10,7 +10,7 @@ interface Props {
   docTitle: string; // 브라우저 탭 제목 (글 제목)
   kind: string; // dir | md | ipynb | twinkle ...
   icon: string;
-  app: "files" | "doc";
+  app: "files" | "editor" | "notebook" | "image" | "pdf" | "text" | "terminal";
 }
 const { path, url, title, docTitle, kind, icon, app } = Astro.props;
 ---

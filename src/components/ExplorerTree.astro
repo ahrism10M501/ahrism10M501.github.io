@@ -19,7 +19,7 @@ const { nodes, depth } = Astro.props;
         <Astro.self nodes={n.children} depth={depth + 1} />
       </li>
     ) : (
-      <li role="treeitem" tabindex="-1" class="tree-item is-file" data-path={n.path} data-kind={n.kind} data-url={n.url} data-id={n.id}>
+      <li role="treeitem" tabindex="-1" class="tree-item is-file" data-path={n.path} data-kind={n.kind} data-url={n.url} data-id={n.id} data-size={n.size}>
         <a class="tree-row" href={n.url} tabindex="-1" title={n.title} style={`--depth:${depth}`}>
           <span class="tree-chevron-space" />
           <Icon name={FILE_ICON[n.kind] ?? "file"} size={15} class={`tree-icon kind-${n.kind}`} />

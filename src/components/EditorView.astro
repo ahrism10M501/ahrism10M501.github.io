@@ -1,0 +1,45 @@
+---
+// Editor 앱: 같은 문서를 원문(Source)과 미리보기(Preview)로. 기본은 Split(나란히).
+import { readFileSync } from "node:fs";
+import { getEntry } from "astro:content";
+import Icon from "./Icon.astro";
+import DocView from "./DocView.astro";
+import { highlight } from "../lib/markdown";
+import type { VFile } from "../lib/vfs";
+
+interface Props { file: VFile }
+const { file } = Astro.props;
+const entry = await getEntry(file.ref!.collection, file.ref!.id);
+const raw = entry?.filePath ? readFileSync(entry.filePath, "utf8") : (entry?.body ?? "");
+const sourceHtml = await highlight(raw.replace(/\n$/, ""), "markdown");
+const lines = raw.replace(/\n$/, "").split("\n").length;
+const chars = raw.replace(/^---[\s\S]*?---\n/, "").replace(/\s/g, "").length;
+---
+<div class="editor mode-split" data-mode="split">
+  <div class="editor-bar">
+    <div class="editor-tab" title={file.path}>
+      <Icon name="file-text" size={13} class="kind-md" />
+      <span>{file.name}</span>
+    </div>
+    <div class="editor-modes" role="radiogroup" aria-label="보기 방식">
+      <button type="button" role="radio" aria-checked="false" data-mode="source" title="원문"><Icon name="code" size={14} />Source</button>
+      <button type="button" role="radio" aria-checked="true" data-mode="split" title="원문 + 미리보기"><Icon name="columns-2" size={14} />Split</button>
+      <button type="button" role="radio" aria-checked="false" data-mode="preview" title="미리보기"><Icon name="eye" size={14} />Preview</button>
+    </div>
+  </div>
+  <div class="editor-panes">
+    <div class="editor-source" tabindex="0" aria-label="원문">
+      <Fragment set:html={sourceHtml} />
+    </div>
+    <div class="editor-preview" tabindex="0" aria-label="미리보기">
+      <DocView file={file} />
+    </div>
+  </div>
+  <footer class="editor-status">
+    <span>Markdown</span>
+    <span>UTF-8</span>
+    <span>{lines}줄</span>
+    <span>{chars.toLocaleString("ko-KR")}자</span>
+    <span class="editor-status-mode">Split</span>
+  </footer>
+</div>

@@ -1,0 +1,61 @@
+---
+// Notebook 앱: Jupyter처럼 셀 단위로. 출력(그래프·표)은 빌드 때 노트북에 저장된 그대로.
+import { getEntry } from "astro:content";
+import Icon from "./Icon.astro";
+import { renderNotebook } from "../lib/notebook";
+import type { VFile } from "../lib/vfs";
+
+interface Props { file: VFile }
+const { file } = Astro.props;
+const entry = await getEntry("notebooks", file.ref!.id);
+const data = entry!.data as any;
+const cells = await renderNotebook(data.cells);
+const date = data.date ? new Intl.DateTimeFormat("ko-KR", { dateStyle: "long" }).format(new Date(data.date)) : "";
+const codeCells = cells.filter((c) => c.kind === "code").length;
+---
+<div class="notebook">
+  <div class="editor-bar">
+    <div class="editor-tab" title={file.path}>
+      <Icon name="notebook-text" size={13} class="kind-ipynb" />
+      <span>{file.name}</span>
+    </div>
+    <span class="nb-kernel">Python 3 · 읽기 전용</span>
+  </div>
+  <div class="nb-scroll">
+    <article class="nb-doc">
+      <header class="doc-head prose">
+        <h1>{data.title}</h1>
+        <p class="doc-meta">
+          {date && <span><Icon name="calendar" size={13} />{date}</span>}
+          {data.tags?.length > 0 && <span class="doc-tags"><Icon name="tag" size={13} />{data.tags.join(" · ")}</span>}
+        </p>
+        {data.summary && <p class="doc-summary">{data.summary}</p>}
+      </header>
+      {cells.map((c) => (
+        <section class={`nb-cell nb-${c.kind}`}>
+          {c.kind === "code" ? (
+            <>
+              <div class="nb-in">
+                <span class="nb-prompt">{c.prompt}</span>
+                <div class="nb-code" set:html={c.html} />
+              </div>
+              {c.outputs.length > 0 && (
+                <div class="nb-out">
+                  <span class="nb-prompt" aria-hidden="true"></span>
+                  <div class="nb-outputs" set:html={c.outputs.join("")} />
+                </div>
+              )}
+            </>
+          ) : (
+            <div class="prose" set:html={c.html} />
+          )}
+        </section>
+      ))}
+    </article>
+  </div>
+  <footer class="editor-status">
+    <span>Jupyter Notebook</span>
+    <span>셀 {cells.length}개</span>
+    <span>코드 {codeCells}개</span>
+  </footer>
+</div>

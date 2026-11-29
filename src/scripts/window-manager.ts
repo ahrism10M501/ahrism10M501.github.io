@@ -1,6 +1,20 @@
 // 창 관리자: 열기 · 포커스 · 끌기 · 크기 조절 · 최소화/최대화/닫기 · 화면 가장자리 스냅 · 주소 연결.
 // 창 내용은 그 경로의 정적 페이지를 받아 와 .window 만 떼어 쓴다 (서버가 그린 HTML 그대로).
 import { isNarrow, toast, type OpenRequest } from "./bus";
+import { icon, baseName, dirName } from "./ui";
+import { initEditors } from "./apps/editor";
+import { mountImageViewer, type AppContext } from "./apps/image";
+import { mountTextViewer } from "./apps/text";
+import { mountPdfViewer } from "./apps/pdf";
+import { mountTerminal } from "./apps/terminal";
+
+// 페이지 없이 브라우저에서 바로 만드는 창
+const CLIENT_APPS: Record<string, { app: string; icon: string; w: number; h: number }> = {
+  image: { app: "image", icon: "image", w: 860, h: 620 },
+  pdf: { app: "pdf", icon: "file", w: 900, h: 680 },
+  code: { app: "text", icon: "file-code", w: 780, h: 560 },
+  text: { app: "text", icon: "file", w: 720, h: 520 },
+};
 
 type Rect = { x: number; y: number; w: number; h: number };
 type Snap = "max" | "left" | "right" | null;
@@ -106,6 +120,8 @@ export function initWindowManager() {
     const url = win?.url ?? "/";
     document.title = win ? `${win.docTitle} — ahrism` : "ahrism";
     window.dispatchEvent(new CustomEvent("shell:active-path", { detail: win?.path ?? null }));
+    // 첨부·터미널 창은 자기 주소가 없다: 주소 표시줄은 그대로 둔다
+    if (win && !win.url) return;
     if (mode === "none" || location.pathname === url) return;
     const state = { path: win?.path ?? null, url };
     mode === "push" ? history.pushState(state, "", url) : history.replaceState(state, "", url);
@@ -209,6 +225,7 @@ export function initWindowManager() {
     });
 
     wireContent(win);
+    initEditors(el);
   }
 
   // ── 끌기 (+ 가장자리 스냅) ──
@@ -379,12 +396,11 @@ export function initWindowManager() {
 
   // ── 열기 ──
   async function open(req: OpenRequest, mode: "push" | "none" = "push") {
-    if (req.path.startsWith("app:")) {
-      toast("터미널", "터미널은 다음 단계(앱)에서 열립니다");
-      return;
-    }
     const existing = wins.find((w) => w.path === req.path);
     if (existing) return focus(existing, mode === "push" ? "push" : "none");
+    if (req.path === "app:terminal") return openTerminal();
+    const kind = req.kind ?? kindOf(req.path);
+    if (kind && CLIENT_APPS[kind]) return openClientApp(req, kind);
 
     const url = req.url ?? urlOfPath.get(req.path);
     if (!url) return toast("열 수 없음", req.path);
@@ -409,6 +425,77 @@ export function initWindowManager() {
     el.focus({ preventScroll: true });
   }
 
+  // ── 브라우저에서 만드는 창 ──
+  function kindOf(path: string): string | undefined {
+    const el = document.querySelector<HTMLElement>(`#explorer [data-path="${CSS.escape(path)}"]`);
+    return el?.classList.contains("is-dir") ? "dir" : el?.dataset.kind;
+  }
+
+  function createWindow(o: { path: string; title: string; iconName: string; app: string; w: number; h: number }): Win {
+    const tpl = document.getElementById("tpl-window") as HTMLTemplateElement;
+    const el = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    el.className = `window app-${o.app}`;
+    el.dataset.path = o.path;
+    el.dataset.url = "";
+    el.dataset.app = o.app;
+    el.dataset.docTitle = o.title;
+    el.querySelector(".window-title")!.textContent = o.title;
+    el.querySelector(".window-icon")!.replaceChildren(icon(o.iconName, 15));
+    layer.append(el);
+    const win = register(el, { maximized: false });
+    win.rect = clampRect({ ...win.rect, w: o.w, h: o.h });
+    apply(win);
+    if (!reduced()) {
+      el.animate([{ opacity: 0, transform: "scale(0.97)" }, { opacity: 1, transform: "none" }], { duration: 140, easing: "ease-out" });
+    }
+    focus(win, "none");
+    return win;
+  }
+
+  function appContext(win: Win): AppContext {
+    return {
+      body: win.el.querySelector<HTMLElement>(".window-body")!,
+      // 이미지 앱에서 다음 사진으로 넘어가면 창이 가리키는 파일도 바뀐다
+      setPath(path, title) {
+        win.path = path;
+        win.title = win.docTitle = title;
+        win.el.dataset.path = path;
+        win.el.dataset.docTitle = title;
+        win.el.querySelector(".window-title")!.textContent = title;
+        setDockLabel(win);
+        if (win.el.classList.contains("is-focused")) syncLocation(win, "none");
+      },
+    };
+  }
+
+  function openClientApp(req: OpenRequest, kind: string) {
+    const spec = CLIENT_APPS[kind];
+    const url = req.url ?? urlOfPath.get(req.path);
+    if (!url) return toast("열 수 없음", req.path);
+    const size = Number(document.querySelector<HTMLElement>(`#explorer [data-path="${CSS.escape(req.path)}"]`)?.dataset.size) || undefined;
+    const win = createWindow({ path: req.path, title: baseName(req.path), iconName: spec.icon, app: spec.app, w: spec.w, h: spec.h });
+    const ctx = appContext(win);
+    if (kind === "image") {
+      // 같은 폴더의 이미지들을 ←→ 로 넘긴다
+      const siblings = Array.from(document.querySelectorAll<HTMLElement>(`#explorer .is-file[data-kind="image"]`))
+        .filter((li) => dirName(li.dataset.path!) === dirName(req.path))
+        .map((li) => ({ path: li.dataset.path!, url: li.dataset.url!, size: Number(li.dataset.size) || undefined }));
+      const items = siblings.length ? siblings : [{ path: req.path, url, size }];
+      mountImageViewer(ctx, items, items.findIndex((it) => it.path === req.path));
+    } else if (kind === "pdf") {
+      mountPdfViewer(ctx, { path: req.path, url, size });
+    } else {
+      mountTextViewer(ctx, { path: req.path, url, size });
+    }
+  }
+
+  function openTerminal() {
+    const win = createWindow({ path: "app:terminal", title: "터미널", iconName: "square-terminal", app: "terminal", w: 820, h: 500 });
+    win.docTitle = "터미널";
+    const term = mountTerminal(win.el.querySelector<HTMLElement>(".window-body")!, () => close(win));
+    term.focus();
+  }
+
   // ── 창 안쪽: Files 탐색, 문서 속 링크 ──
   function wireContent(win: Win) {
     const { el } = win;
@@ -417,6 +504,12 @@ export function initWindowManager() {
       const a = target.closest<HTMLAnchorElement>("a[href]");
       const filesBtn = target.closest<HTMLButtonElement>("button[data-files]");
 
+      const pic = target.closest<HTMLImageElement>(".editor-preview img[src^='/images/']");
+      if (pic) {
+        const path = pathOfUrl.get(new URL(pic.src).pathname);
+        if (path) open({ path, url: new URL(pic.src).pathname, kind: "image" });
+        return;
+      }
       if (filesBtn) {
         const dir = filesBtn.dataset.files === "back" ? -1 : 1;
         const next = win.trail[win.at + dir];
@@ -491,7 +584,7 @@ export function initWindowManager() {
     const path = a.dataset.path!;
     const url = a.getAttribute("href")!;
     if (isDirPath(path)) pushTrail(win, { path, url });
-    else open({ path, url });
+    else open({ path, url, kind: a.closest<HTMLElement>(".files-item")?.dataset.kind });
   }
   function pushTrail(win: Win, loc: { path: string; url: string }) {
     win.trail = win.trail.slice(0, win.at + 1);
@@ -525,6 +618,7 @@ export function initWindowManager() {
     win.el.dataset.url = loc.url;
     setDockLabel(win);
     updateTrailButtons(win);
+    initEditors(win.el);
     syncLocation(win, push ? "push" : "replace");
     win.el.querySelector<HTMLElement>(".files-item a")?.focus({ preventScroll: true });
   }

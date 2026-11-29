@@ -1,5 +1,5 @@
 ---
-// 문서 창 본문. 지금은 미리보기(렌더링된 글)만. Source/Split 모드는 Editor 단계에서 붙는다.
+// 문서 미리보기 (Editor 앱의 Preview 쪽). 노트북은 NotebookView가 맡는다.
 import { getEntry, render } from "astro:content";
 import Icon from "./Icon.astro";
 import type { VFile } from "../lib/vfs";
@@ -10,7 +10,7 @@ const ref = file.ref!;
 const entry = await getEntry(ref.collection, ref.id);
 if (!entry) throw new Error(`콘텐츠 없음: ${ref.collection}/${ref.id}`);
 const data = entry.data as Record<string, any>;
-const Content = ref.collection === "notebooks" ? null : (await render(entry as any)).Content;
+const { Content } = await render(entry as any);
 const dateFmt = new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric" });
 const date = data.date ? dateFmt.format(new Date(data.date)) : undefined;
 const STATUS: Record<string, string> = { active: "진행 중", done: "완료", archived: "보관" };
@@ -48,6 +48,6 @@ const STATUS: Record<string, string> = { active: "진행 중", done: "완료", a
         )}
       </header>
     )}
-    {Content ? <Content /> : <p class="doc-placeholder">노트북 뷰어는 다음 단계(앱)에서 붙습니다.</p>}
+    <Content />
   </article>
 </div>

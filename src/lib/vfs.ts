@@ -1,8 +1,19 @@
 // 가상 파일 시스템: src/content/ 의 실제 파일 트리를 홈 폴더(~)로 보여준다.
 // 탐색기, 데스크톱 아이콘, (나중에) Files 창과 터미널이 모두 이 트리 하나를 본다.
 import { getCollection } from "astro:content";
+import { readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
 
-export type FileKind = "md" | "ipynb" | "twinkle" | "pdf" | "image" | "code" | "url";
+export type FileKind = "md" | "ipynb" | "twinkle" | "pdf" | "image" | "code" | "text" | "url";
+
+// public/ 아래 첨부 파일: 페이지 없이 원본 주소로 열고, 창은 브라우저에서 만든다.
+const ASSET_KIND: [RegExp, FileKind][] = [
+  [/\.(png|jpe?g|webp|gif|svg|avif)$/i, "image"],
+  [/\.pdf$/i, "pdf"],
+  [/\.(py|js|ts|sh|c|h|cpp|java|json|ya?ml|toml|html|css|ipynb)$/i, "code"],
+  [/\.(txt|md|csv|log)$/i, "text"],
+];
+export const isAssetKind = (k: string) => k === "image" || k === "pdf" || k === "code" || k === "text";
 
 export interface VFile {
   type: "file";
@@ -13,6 +24,8 @@ export interface VFile {
   title?: string;
   id?: string; // 콘텐츠 id (배경 그래프 노드와 연결)
   ref?: { collection: "posts" | "notebooks" | "twinkle" | "projects" | "cv"; id: string };
+  size?: number; // 바이트
+  date?: string; // YYYY-MM-DD (글은 머리말 날짜, 첨부는 수정 시각)
 }
 
 export interface VDir {
@@ -34,6 +47,15 @@ function segments(filePath: string | undefined, fallback: string[]): string[] {
   const i = norm.indexOf(CONTENT_ROOT);
   return i >= 0 ? norm.slice(i + CONTENT_ROOT.length).split("/") : fallback;
 }
+
+function fileSize(filePath: string | undefined): number | undefined {
+  try {
+    return filePath ? statSync(filePath).size : undefined;
+  } catch {
+    return undefined;
+  }
+}
+const ymd = (d: Date | undefined) => (d ? new Date(d).toISOString().slice(0, 10) : undefined);
 
 function insert(root: VDir, segs: string[], file: Omit<VFile, "type" | "name" | "path">) {
   let dir = root;
@@ -68,39 +90,59 @@ export function getVfs(): Promise<VDir> {
 
 async function build(): Promise<VDir> {
   const root: VDir = { type: "dir", name: "~", path: "~", url: "/home/", children: [] };
-  for (const name of ["posts", "twinkle", "projects", "cv"]) {
+  for (const name of ["posts", "twinkle", "projects", "cv", "images", "files"]) {
     root.children.push({ type: "dir", name, path: `~/${name}`, url: "", children: [] });
+  }
+  // public/images → ~/images, public/files → ~/files
+  for (const top of ["images", "files"]) {
+    const base = join("public", top);
+    let entries: string[] = [];
+    try {
+      entries = (readdirSync(base, { recursive: true }) as string[]).map((f) => f.replaceAll("\\", "/"));
+    } catch {
+      continue;
+    }
+    for (const rel of entries.sort()) {
+      const abs = join(base, rel);
+      const st = statSync(abs);
+      if (!st.isFile() || rel.split("/").some((s) => s.startsWith("."))) continue;
+      const kind = ASSET_KIND.find(([re]) => re.test(rel))?.[1] ?? "text";
+      insert(root, [top, ...rel.split("/")], {
+        kind, url: `/${top}/${rel}`, size: st.size, date: ymd(st.mtime),
+      });
+    }
   }
 
   const posts = (await getCollection("posts")).filter((e) => !e.data.draft);
   for (const e of posts) {
     insert(root, segments(e.filePath, ["posts", `${e.id}.md`]), {
       kind: "md", url: `/posts/${e.id}/`, title: e.data.title, id: `posts/${e.id}`,
-      ref: { collection: "posts", id: e.id },
+      ref: { collection: "posts", id: e.id }, size: fileSize(e.filePath), date: ymd(e.data.date),
     });
   }
   const notebooks = (await getCollection("notebooks")).filter((e) => !e.data.draft);
   for (const e of notebooks) {
     insert(root, segments(e.filePath, ["posts", `${e.id}.ipynb`]), {
       kind: "ipynb", url: `/posts/${e.id}/`, title: e.data.title, id: `posts/${e.id}`,
-      ref: { collection: "notebooks", id: e.id },
+      ref: { collection: "notebooks", id: e.id }, size: fileSize(e.filePath), date: ymd(e.data.date),
     });
   }
   for (const e of await getCollection("twinkle")) {
     insert(root, segments(e.filePath, ["twinkle", `${e.id}.md`]), {
       kind: "twinkle", url: `/twinkle/${e.id}/`, title: e.data.title, id: `twinkle/${e.id}`,
-      ref: { collection: "twinkle", id: e.id },
+      ref: { collection: "twinkle", id: e.id }, size: fileSize(e.filePath), date: ymd(e.data.date),
     });
   }
   for (const e of await getCollection("projects")) {
     insert(root, segments(e.filePath, ["projects", `${e.id}.md`]), {
       kind: "md", url: `/projects/${e.id}/`, title: e.data.title,
-      ref: { collection: "projects", id: e.id },
+      ref: { collection: "projects", id: e.id }, size: fileSize(e.filePath),
     });
   }
   for (const e of await getCollection("cv")) {
     insert(root, segments(e.filePath, ["cv", "cv.md"]), {
       kind: "md", url: "/cv/", title: e.data.title, ref: { collection: "cv", id: e.id },
+      size: fileSize(e.filePath),
     });
   }
 

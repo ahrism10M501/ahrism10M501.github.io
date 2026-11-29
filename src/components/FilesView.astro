@@ -44,6 +44,8 @@ const count = dir.children.length;
           <a href={n.url} data-path={n.path} tabindex="0" draggable="false" title={n.type === "file" ? n.title : undefined}>
             {n.type === "dir" ? (
               <FolderGlyph tone={tone(n)} size={52} />
+            ) : n.kind === "image" ? (
+              <span class="files-thumb"><img src={n.url} alt="" loading="lazy" decoding="async" /></span>
             ) : (
               <span class={`files-file kind-${n.kind}`}><Icon name={iconFor(n.kind)} size={28} /></span>
             )}

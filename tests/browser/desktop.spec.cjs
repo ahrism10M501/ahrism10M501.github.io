@@ -34,7 +34,7 @@ test.describe('desktop shell', () => {
     await expect(files.locator('.window-title')).toHaveText('2026');
 
     await files.locator('.files-item[data-path$="nn1.md"] a').dblclick();
-    const doc = page.locator('.window.app-doc');
+    const doc = page.locator('.window.app-editor');
     await expect(doc).toBeVisible();
     await expect(page).toHaveURL(/\/posts\/2026\/nn1\/$/);
     await expect(doc.locator('h1').first()).toContainText('인공신경망1');

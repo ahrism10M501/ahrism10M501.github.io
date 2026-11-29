@@ -1,11 +1,14 @@
 ---
 import "../styles/desktop.css";
 import "../styles/windows.css";
+import "../styles/apps.css";
 import "katex/dist/katex.min.css";
 import TopBar from "../components/TopBar.astro";
 import Dock from "../components/Dock.astro";
 import DesktopIcons from "../components/DesktopIcons.astro";
 import Explorer from "../components/Explorer.astro";
+import Window from "../components/Window.astro";
+import Icon from "../components/Icon.astro";
 import { getVfs } from "../lib/vfs";
 import { getWallpaperGraph } from "../lib/graph";
 
@@ -13,6 +16,10 @@ interface Props { title?: string; description?: string }
 const { title = "ahrism", description = "Ahrism의 블로그 · Twinkle · 프로젝트 · CV" } = Astro.props;
 const root = await getVfs();
 const graph = await getWallpaperGraph();
+const CLIENT_ICONS = [
+  "file", "file-text", "file-code", "image", "square-terminal", "chevron-left", "chevron-right",
+  "zoom-in", "zoom-out", "scan", "ratio", "external-link", "download", "panel-left",
+];
 ---
 <!doctype html>
 <html lang="ko">
@@ -38,6 +45,13 @@ const graph = await getWallpaperGraph();
     </div>
     <div class="toast-region" id="toasts" role="status" aria-live="polite"></div>
     <script type="application/json" id="wallpaper-graph" set:html={JSON.stringify(graph)} />
+    <!-- 브라우저에서 만드는 창(이미지·PDF·텍스트·터미널)의 뼈대와 아이콘 -->
+    <template id="tpl-window">
+      <Window path="" url="" title="" docTitle="" kind="" icon="file" app="text" />
+    </template>
+    <template id="tpl-icons">
+      {CLIENT_ICONS.map((n) => <span data-icon={n}><Icon name={n} size={16} /></span>)}
+    </template>
     <script>
       import "../scripts/shell";
     </script>
