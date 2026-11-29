@@ -42,12 +42,13 @@ Experienced in simulation-based robot learning with Isaac Sim and Isaac Lab, fro
 
 ## Projects
 
-### Robot Manipulation in Isaac Lab, Capstone Design <span class="when">2026</span>
+### XR Teleoperation of a Doosan A0912 Arm, Capstone Design <span class="when">2026</span>
 
-*Doosan A0912 · Isaac Lab · Meta Quest 3*
+*Isaac Sim / Isaac Lab · Meta Quest 3 · ROS 2 · Videos: [real-arm sync](https://youtu.be/E7zxoJs1G1E), [simulation](https://youtu.be/3O34VWh6BDM)*
 
-- Built Isaac Lab tasks for a Doosan A0912 arm, including pipette and wafer handling, Robotiq block picking, and Push-T with reinforcement-learning and visual imitation-learning baselines.
-- Developed a Meta Quest 3 XR teleoperation pipeline for demonstration collection.
+- Integrated Isaac Sim with Meta Quest 3 through CloudXR streaming, enabling 6-DoF end-effector teleoperation with damped-least-squares inverse kinematics and workspace, reach, and tilt constraints.
+- Mirrored the simulated arm to the physical A0912 in real time via ROS 2 (`servoj_stream`), and drove the wafer gripper through a calibrated Dynamixel bridge on a Jetson over Wi-Fi; added a passthrough mode that overlays the simulated arm on the real one.
+- Built the Isaac Lab experiment environments (pipette and wafer handling, Robotiq block picking, Push-T with reinforcement-learning and visual imitation-learning baselines) and a demonstration-recording pipeline.
 
 ### IGZO TFT Design, Simulation, and Fabrication <span class="when">2026</span>
 
@@ -95,7 +96,7 @@ Uses Claude Code, OpenAI Codex, and Google Antigravity daily as core development
 | Area | Skills |
 |---|---|
 | Programming | Python, C/C++, MATLAB, JavaScript/TypeScript |
-| Robot Learning | Isaac Sim, Isaac Lab, MuJoCo, reinforcement learning (PPO, rsl_rl), imitation learning, motion retargeting (GMR) |
+| Robot Learning | Isaac Sim, Isaac Lab, MuJoCo, reinforcement learning (PPO, rsl_rl), imitation learning, motion retargeting (GMR), XR teleoperation (Meta Quest 3), ROS 2 |
 | AI and Vision | PyTorch, NumPy, scikit-learn, YOLO |
 | Hardware | KLayout, DEVSIM/TCAD, Simulink, Arduino, digital logic design |
 | Tools | Claude Code, Codex, Antigravity, Git, GitHub Actions, Docker |

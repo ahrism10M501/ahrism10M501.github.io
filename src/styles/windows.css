@@ -279,6 +279,10 @@ a.crumb:hover { background: var(--hover); color: var(--text-strong); }
 .prose table { border-collapse: collapse; display: block; overflow-x: auto; }
 .prose th, .prose td { padding: 6px 12px; border: 1px solid var(--border-2); }
 .prose th { background: var(--surface-2); color: var(--text-strong); }
+/* 글 안의 YouTube 등 외부 영상 (16:9) */
+.prose .video-embed { margin: 0 0 0.6em; aspect-ratio: 16 / 9; background: var(--sunken); border-radius: 8px; overflow: hidden; }
+.prose .video-embed iframe { width: 100%; height: 100%; border: 0; display: block; }
+.prose video { max-width: 100%; height: auto; border-radius: 8px; }
 /* CV: 항목 제목 오른쪽에 기간, 바로 아래 줄은 소속·도구 */
 .doc-cv .prose h3 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; margin: 1.6em 0 0.25em; font-size: 16px; }
 .doc-cv .prose h3 .when { font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; }
