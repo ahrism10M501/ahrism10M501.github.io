@@ -2,6 +2,7 @@
 // cv.pdf 의 원본 페이지 (밝은 A4). scripts/cv-pdf.mjs 가 빌드 끝에 이 페이지를 PDF로 찍는다.
 // 파일(file://)에서 바로 열 수 있게 스타일을 모두 안에 넣는다.
 import { getEntry, render } from "astro:content";
+import { linkLabel } from "../../lib/link-label";
 
 const cv = await getEntry("cv", "cv");
 if (!cv) throw new Error("src/content/cv/cv.md 가 없습니다");
@@ -28,7 +29,7 @@ const label = (k: string, v: string) => (k === "email" ? v : v.replace(/^https?:
       .links li { white-space: nowrap; }
       .links a { color: inherit; text-decoration: none; }
       header > div { flex: 1; min-width: 0; }
-      .links b { color: #4a62ff; font-weight: 600; margin-right: 2mm; text-transform: capitalize; }
+      .links b { color: #4a62ff; font-weight: 600; margin-right: 2mm; }
       h2 { margin: 7mm 0 2.5mm; font-size: 12.5pt; color: #4a62ff; letter-spacing: 0.02em; break-after: avoid; }
       p { margin: 0 0 2.5mm; }
       ul { margin: 0 0 2mm; padding-left: 4.5mm; }
@@ -47,7 +48,7 @@ const label = (k: string, v: string) => (k === "email" ? v : v.replace(/^https?:
         </div>
         <ul class="links">
           {Object.entries(links).map(([k, v]) => (
-            <li><b>{k}</b><a href={k === "email" ? `mailto:${v}` : v}>{label(k, v)}</a></li>
+            <li><b>{linkLabel(k)}</b><a href={k === "email" ? `mailto:${v}` : v}>{label(k, v)}</a></li>
           ))}
         </ul>
       </header>

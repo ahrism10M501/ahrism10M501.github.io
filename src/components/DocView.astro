@@ -2,6 +2,7 @@
 // 문서 미리보기 (Editor 앱의 Preview 쪽). 노트북은 NotebookView가 맡는다.
 import { getEntry, render } from "astro:content";
 import Icon from "./Icon.astro";
+import { linkLabel } from "../lib/link-label";
 import PostPlace from "./PostPlace.astro";
 import { entryDate } from "../lib/taxonomy";
 import type { VFile } from "../lib/vfs";
@@ -26,7 +27,7 @@ const STATUS: Record<string, string> = { active: "진행 중", done: "완료", a
         {data.headline && <p class="doc-summary">{data.headline}</p>}
         <p class="doc-links">
           {Object.entries(data.links ?? {}).map(([k, v]) => (
-            <a href={k === "email" ? `mailto:${v}` : String(v)} target="_blank" rel="noopener">{k}</a>
+            <a href={k === "email" ? `mailto:${v}` : String(v)} target="_blank" rel="noopener">{linkLabel(k)}</a>
           ))}
           <a href="/cv/cv.pdf" data-path="~/cv/cv.pdf" class="doc-pdf"><Icon name="file-down" size={13} />PDF</a>
         </p>
@@ -45,7 +46,7 @@ const STATUS: Record<string, string> = { active: "진행 중", done: "완료", a
         {(data.repo || data.org || data.site || Object.keys(data.links ?? {}).length > 0) && (
           <p class="doc-links">
             {Object.entries(data.links ?? {}).map(([k, v]) => (
-              <a href={k === "email" ? `mailto:${v}` : String(v)} target="_blank" rel="noopener"><Icon name="external-link" size={13} />{k}</a>
+              <a href={k === "email" ? `mailto:${v}` : String(v)} target="_blank" rel="noopener"><Icon name="external-link" size={13} />{linkLabel(k)}</a>
             ))}
             {data.repo && <a href={`https://github.com/${data.repo}`} target="_blank" rel="noopener"><Icon name="git-branch" size={13} />{data.repo}</a>}
             {data.org && <a href={`https://github.com/${data.org}`} target="_blank" rel="noopener"><Icon name="git-branch" size={13} />{data.org}</a>}
