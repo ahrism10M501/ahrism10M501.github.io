@@ -1,0 +1,25 @@
+---
+import Icon from "./Icon.astro";
+const apps = [
+  { id: "files", label: "파일", icon: "folder", open: "~" },
+  { id: "terminal", label: "터미널", icon: "square-terminal", open: "app:terminal" },
+  { id: "notes", label: "스티키 노트", icon: "sticky-note", open: "~/twinkle" },
+  { id: "cv", label: "CV", icon: "file-user", open: "~/cv/cv.md" },
+];
+---
+<nav class="dock" aria-label="독">
+  <ul class="dock-apps">
+    {apps.map((a) => (
+      <li>
+        <button class="dock-item" type="button" data-open={a.open} data-app={a.id} title={a.label} aria-label={a.label}>
+          <Icon name={a.icon} size={22} />
+          <span class="dock-running" aria-hidden="true"></span>
+        </button>
+      </li>
+    ))}
+  </ul>
+  <ul class="dock-windows" aria-label="열린 창"></ul>
+  <button class="dock-item dock-grid" type="button" data-action="show-desktop" title="데스크톱 보기" aria-label="데스크톱 보기">
+    <Icon name="layout-grid" size={20} />
+  </button>
+</nav>

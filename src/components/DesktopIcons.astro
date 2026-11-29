@@ -1,0 +1,31 @@
+---
+import FolderGlyph from "./FolderGlyph.astro";
+import Icon from "./Icon.astro";
+
+// 데스크톱에 놓을 것. 위치는 사용자가 끌어서 바꾸면 localStorage에 남는다.
+const items = [
+  { id: "posts", label: "posts", path: "~/posts", url: "/posts/", tone: "magenta" },
+  { id: "twinkle", label: "twinkle", path: "~/twinkle", url: "/twinkle/", tone: "violet" },
+  { id: "projects", label: "projects", path: "~/projects", url: "/projects/", tone: "blue" },
+  { id: "cv", label: "cv", path: "~/cv", url: "/cv/", tone: "gray" },
+] as const;
+const links = [{ id: "github", label: "GitHub.url", url: "https://github.com/ahrism10M501" }];
+---
+<ul class="desktop-icons" aria-label="데스크톱 아이콘">
+  {items.map((it) => (
+    <li class="desk-icon" data-icon={it.id}>
+      <a href={it.url} data-open={it.path} draggable="false">
+        <FolderGlyph tone={it.tone} />
+        <span class="desk-label">{it.label}</span>
+      </a>
+    </li>
+  ))}
+  {links.map((it) => (
+    <li class="desk-icon" data-icon={it.id}>
+      <a href={it.url} data-external target="_blank" rel="noopener" draggable="false">
+        <span class="desk-file"><Icon name="link" size={26} /></span>
+        <span class="desk-label">{it.label}</span>
+      </a>
+    </li>
+  ))}
+</ul>

@@ -1,6 +1,6 @@
 // 콘텐츠 컬렉션 정의. 폴더 규칙은 _templates/*.md, eon-editor 설정은 .eon-editor.json.
-import { defineCollection, type Loader } from "astro:content";
-import { glob } from "astro/loaders";
+import { defineCollection } from "astro:content";
+import { glob, type Loader } from "astro/loaders";
 import { z } from "astro/zod";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -102,7 +102,7 @@ const projects = defineCollection({
     summary: z.string(),
     repo: z.string().optional(), // owner/name
     org: z.string().optional(), // GitHub 조직
-    site: z.string().url().optional(),
+    site: z.url().optional(),
     image: z.string().optional(),
     tags,
     status: z.enum(["active", "done", "archived"]).default("active"),

@@ -1,0 +1,24 @@
+---
+// 데스크톱용 큰 폴더 아이콘. 색은 폴더마다 다르게.
+interface Props { tone?: "magenta" | "blue" | "violet" | "gray"; size?: number }
+const { tone = "magenta", size = 56 } = Astro.props;
+const tones = {
+  magenta: ["#7a0d70", "#dc00c9"],
+  blue: ["#1d2a8a", "#4a62ff"],
+  violet: ["#3f1a7a", "#8b5cf6"],
+  gray: ["#2a2a2a", "#6b6b6b"],
+};
+const [back, front] = tones[tone];
+const gid = `fg-${tone}`;
+---
+<svg class="folder-glyph" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+  <defs>
+    <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color={front} />
+      <stop offset="1" stop-color={front} stop-opacity="0.72" />
+    </linearGradient>
+  </defs>
+  <path d="M6 14a4 4 0 0 1 4-4h14l5 5h25a4 4 0 0 1 4 4v4H6z" fill={back} />
+  <rect x="6" y="19" width="52" height="35" rx="4" fill={`url(#${gid})`} />
+  <rect x="6" y="19" width="52" height="2" fill="#fff" opacity="0.18" />
+</svg>

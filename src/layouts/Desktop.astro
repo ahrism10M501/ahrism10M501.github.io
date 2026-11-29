@@ -1,0 +1,43 @@
+---
+import "../styles/desktop.css";
+import TopBar from "../components/TopBar.astro";
+import Dock from "../components/Dock.astro";
+import DesktopIcons from "../components/DesktopIcons.astro";
+import Explorer from "../components/Explorer.astro";
+import { getVfs } from "../lib/vfs";
+import { getWallpaperGraph } from "../lib/graph";
+
+interface Props { title?: string; description?: string }
+const { title = "ahrism", description = "Ahrism의 블로그 · Twinkle · 프로젝트 · CV" } = Astro.props;
+const root = await getVfs();
+const graph = await getWallpaperGraph();
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  </head>
+  <body>
+    <canvas class="wallpaper" id="wallpaper" aria-hidden="true"></canvas>
+    <TopBar />
+    <div class="workspace">
+      <Dock />
+      <main class="desktop" id="desktop" aria-label="데스크톱">
+        <DesktopIcons />
+        <div class="windows" id="windows"><slot /></div>
+      </main>
+      <Explorer root={root} />
+    </div>
+    <div class="toast-region" id="toasts" role="status" aria-live="polite"></div>
+    <script type="application/json" id="wallpaper-graph" set:html={JSON.stringify(graph)} />
+    <script>
+      import "../scripts/shell";
+    </script>
+  </body>
+</html>

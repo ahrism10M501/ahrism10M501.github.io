@@ -1,0 +1,197 @@
+// 오른쪽 탐색기: 펼치기/접기, 키보드 이동, 이름 검색, 폭 조절, 열고 닫기.
+import { hoverNode, isNarrow, openPath, store } from "./bus";
+
+const MIN_W = 200;
+const MAX_W = 520;
+
+export function initExplorer() {
+  const panel = document.getElementById("explorer");
+  if (!panel) return;
+  const tree = panel.querySelector<HTMLElement>('[role="tree"]')!;
+  const items = Array.from(tree.querySelectorAll<HTMLLIElement>('[role="treeitem"]'));
+  const dirs = items.filter((li) => li.classList.contains("is-dir") && !li.classList.contains("is-root"));
+  const search = panel.querySelector<HTMLInputElement>(".explorer-search input")!;
+  const empty = panel.querySelector<HTMLElement>(".explorer-empty")!;
+
+  // ── 펼침 상태 ──
+  const defaults = defaultExpanded(dirs);
+  let expanded = new Set(store.get<string[]>("explorer:expanded", defaults));
+  const applyExpanded = () => {
+    for (const li of dirs) li.setAttribute("aria-expanded", String(expanded.has(li.dataset.path!)));
+  };
+  applyExpanded();
+  const setExpanded = (li: HTMLLIElement, open: boolean) => {
+    if (li.classList.contains("is-root")) return li.setAttribute("aria-expanded", String(open));
+    open ? expanded.add(li.dataset.path!) : expanded.delete(li.dataset.path!);
+    li.setAttribute("aria-expanded", String(open));
+    if (!filtering) store.set("explorer:expanded", [...expanded]);
+  };
+
+  // ── 포커스(roving tabindex) ──
+  const visible = () => items.filter((li) => li.offsetParent !== null);
+  const focusItem = (li: HTMLLIElement | undefined) => {
+    if (!li) return;
+    items.forEach((x) => (x.tabIndex = -1));
+    li.tabIndex = 0;
+    li.focus({ preventScroll: true });
+    li.querySelector(".tree-row")?.scrollIntoView({ block: "nearest" });
+  };
+  const parentItem = (li: HTMLElement) => li.parentElement?.closest<HTMLLIElement>('[role="treeitem"]') ?? undefined;
+
+  const activate = (li: HTMLLIElement) => {
+    if (li.classList.contains("is-dir")) {
+      setExpanded(li, li.getAttribute("aria-expanded") !== "true");
+      return;
+    }
+    setActive(li.dataset.path!);
+    openPath({
+      path: li.dataset.path!,
+      url: li.dataset.url,
+      kind: li.dataset.kind,
+      title: li.querySelector("a")?.title || undefined,
+    });
+    if (isNarrow()) setOpen(false);
+  };
+
+  tree.addEventListener("click", (e) => {
+    const row = (e.target as HTMLElement).closest(".tree-row");
+    if (!row) return;
+    e.preventDefault();
+    const li = row.closest<HTMLLIElement>('[role="treeitem"]')!;
+    focusItem(li);
+    activate(li);
+  });
+
+  tree.addEventListener("keydown", (e) => {
+    const li = (e.target as HTMLElement).closest<HTMLLIElement>('[role="treeitem"]');
+    if (!li) return;
+    const list = visible();
+    const i = list.indexOf(li);
+    const isDir = li.classList.contains("is-dir");
+    const open = li.getAttribute("aria-expanded") === "true";
+    switch (e.key) {
+      case "ArrowDown": focusItem(list[i + 1]); break;
+      case "ArrowUp": focusItem(list[i - 1]); break;
+      case "Home": focusItem(list[0]); break;
+      case "End": focusItem(list[list.length - 1]); break;
+      case "ArrowRight":
+        if (isDir && !open) setExpanded(li, true);
+        else if (isDir) focusItem(list[i + 1]);
+        break;
+      case "ArrowLeft":
+        if (isDir && open) setExpanded(li, false);
+        else focusItem(parentItem(li));
+        break;
+      case "Enter":
+      case " ":
+        activate(li);
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+  });
+
+  // ── 배경 그래프 연동: 파일 위에 올리면 그 글의 노드가 빛난다 ──
+  tree.addEventListener("pointerover", (e) => {
+    const li = (e.target as HTMLElement).closest<HTMLLIElement>(".is-file");
+    hoverNode(li?.dataset.id ?? null);
+  });
+  tree.addEventListener("pointerleave", () => hoverNode(null));
+
+  // ── 검색 ──
+  let filtering = false;
+  search.addEventListener("input", () => {
+    const q = search.value.trim().toLowerCase();
+    filtering = q.length > 0;
+    items.forEach((li) => li.classList.remove("is-match", "is-filtered-out"));
+    if (!filtering) {
+      applyExpanded();
+      empty.hidden = true;
+      return;
+    }
+    const keep = new Set<HTMLLIElement>();
+    for (const li of items) {
+      if (!li.classList.contains("is-file")) continue;
+      const name = li.querySelector(".tree-name")?.textContent?.toLowerCase() ?? "";
+      const title = li.querySelector("a")?.title.toLowerCase() ?? "";
+      if (name.includes(q) || title.includes(q)) {
+        li.classList.add("is-match");
+        for (let p: HTMLLIElement | undefined = li; p; p = parentItem(p)) keep.add(p);
+      }
+    }
+    for (const li of items) {
+      if (!keep.has(li)) li.classList.add("is-filtered-out");
+      else if (li.classList.contains("is-dir")) li.setAttribute("aria-expanded", "true");
+    }
+    empty.hidden = keep.size > 0;
+  });
+  search.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      focusItem(visible().find((li) => li.classList.contains("is-match")) ?? visible()[0]);
+    } else if (e.key === "Escape" && search.value) {
+      search.value = "";
+      search.dispatchEvent(new Event("input"));
+    }
+  });
+
+  // ── 폭 조절 ──
+  const setWidth = (w: number) => {
+    const clamped = Math.round(Math.min(MAX_W, Math.max(MIN_W, w)));
+    document.documentElement.style.setProperty("--explorer-w", `${clamped}px`);
+    return clamped;
+  };
+  setWidth(store.get("explorer:width", 272));
+  const handle = panel.querySelector<HTMLElement>(".explorer-resize")!;
+  handle.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    panel.classList.add("is-resizing");
+    const move = (ev: PointerEvent) => setWidth(window.innerWidth - ev.clientX);
+    const up = (ev: PointerEvent) => {
+      store.set("explorer:width", setWidth(window.innerWidth - ev.clientX));
+      panel.classList.remove("is-resizing");
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", up);
+      window.dispatchEvent(new Event("resize"));
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", up);
+  });
+
+  // ── 열고 닫기 ──
+  const toggles = document.querySelectorAll<HTMLButtonElement>('[data-action="toggle-explorer"]');
+  const setOpen = (open: boolean) => {
+    document.body.classList.toggle("explorer-closed", !open);
+    toggles.forEach((b) => b.closest(".topbar") && b.setAttribute("aria-pressed", String(open)));
+    if (!isNarrow()) store.set("explorer:open", open);
+    window.dispatchEvent(new Event("resize"));
+  };
+  setOpen(isNarrow() ? false : store.get("explorer:open", true));
+  toggles.forEach((b) =>
+    b.addEventListener("click", () => setOpen(document.body.classList.contains("explorer-closed"))),
+  );
+  window.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "e") {
+      e.preventDefault();
+      const willOpen = document.body.classList.contains("explorer-closed");
+      setOpen(willOpen);
+      if (willOpen) focusItem(items.find((li) => li.tabIndex === 0) ?? items[0]);
+    }
+  });
+
+  // ── 지금 열린 파일 표시 ──
+  function setActive(path: string | null) {
+    for (const li of items) li.classList.toggle("is-active", li.dataset.path === path);
+  }
+  window.addEventListener("shell:active-path", (e) => setActive((e as CustomEvent<string | null>).detail));
+}
+
+// 처음 방문: posts와 그 최신 연도, twinkle만 펼친다.
+function defaultExpanded(dirs: HTMLLIElement[]): string[] {
+  const paths = dirs.map((li) => li.dataset.path!);
+  const latest = (base: string) =>
+    paths.filter((p) => new RegExp(`^${base}/\\d{4}$`).test(p)).sort().pop();
+  return ["~/posts", latest("~/posts"), "~/twinkle"].filter((p): p is string => !!p);
+}

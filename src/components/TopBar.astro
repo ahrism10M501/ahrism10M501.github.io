@@ -1,0 +1,21 @@
+---
+import Icon from "./Icon.astro";
+---
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="topbar-btn topbar-brand" type="button" data-action="show-desktop" title="데스크톱 보기">
+      <span class="brand-dot" aria-hidden="true"></span>ahrism
+    </button>
+  </div>
+  <time class="topbar-clock" id="clock" aria-live="off"></time>
+  <div class="topbar-right">
+    <button class="topbar-btn" type="button" data-action="toggle-explorer" title="파일 탐색기 (Ctrl+Shift+E)" aria-label="파일 탐색기 열고 닫기" aria-controls="explorer">
+      <Icon name="panel-right-open" size={15} />
+    </button>
+    <span class="topbar-status" aria-hidden="true">
+      <Icon name="wifi" size={14} />
+      <Icon name="volume-2" size={14} />
+      <Icon name="power" size={14} />
+    </span>
+  </div>
+</header>

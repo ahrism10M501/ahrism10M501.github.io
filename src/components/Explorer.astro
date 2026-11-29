@@ -1,0 +1,34 @@
+---
+// 오른쪽 파일 탐색기 (Zed project panel 느낌).
+import Icon from "./Icon.astro";
+import ExplorerTree from "./ExplorerTree.astro";
+import type { VDir } from "../lib/vfs";
+
+interface Props { root: VDir }
+const { root } = Astro.props;
+---
+<aside class="explorer" id="explorer" aria-label="파일 탐색기">
+  <div class="explorer-resize" aria-hidden="true"></div>
+  <header class="explorer-head">
+    <span class="explorer-title">ahrism</span>
+    <button class="icon-btn" type="button" data-action="toggle-explorer" title="탐색기 닫기 (Ctrl+Shift+E)" aria-label="탐색기 닫기">
+      <Icon name="panel-right-close" size={15} />
+    </button>
+  </header>
+  <label class="explorer-search">
+    <Icon name="search" size={13} />
+    <input type="search" placeholder="파일 이름·제목 검색" aria-label="파일 검색" autocomplete="off" spellcheck="false" />
+  </label>
+  <nav class="explorer-body">
+    <ul role="tree" aria-label="ahrism" class="tree-root">
+      <li role="treeitem" aria-expanded="true" tabindex="0" class="tree-item is-dir is-root" data-path={root.path}>
+        <div class="tree-row" style="--depth:0">
+          <Icon name="chevron-right" size={14} class="tree-chevron" />
+          <span class="tree-name">~</span>
+        </div>
+        <ExplorerTree nodes={root.children} depth={1} />
+      </li>
+    </ul>
+    <p class="explorer-empty" hidden>일치하는 파일이 없습니다</p>
+  </nav>
+</aside>

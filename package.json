@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Ahrism의 정적 기술 블로그",
   "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
     "test": "playwright test"
   },
   "repository": {
@@ -10,10 +13,14 @@
     "url": "git+https://github.com/ahrism10M501/ahrism10M501.github.io.git"
   },
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.58.2",
+    "@types/node": "^26.6.11",
     "astro": "^7.4.13",
+    "lucide-static": "^1.84.0",
+    "typescript": "^6.0.3",
     "yaml": "^2.9.1"
   }
 }
