@@ -137,7 +137,7 @@ test.describe('desktop shell', () => {
 
   test('every page builds a window without broken images', async ({ page }) => {
     const errors = collectErrors(page);
-    for (const url of ['./home/', './posts/2026/nn1/', './posts/2026/nn2/', './posts/2026/nn3/', './cv/', './cv/files/', './twinkle/2026/leader/']) {
+    for (const url of ['./home/', './posts/2026/nn1/', './posts/2026/nn2/', './posts/2026/nn3/', './cv/', './cv/files/', './twinkle/2026/memorycraft/', './twinkle/2026/draft/']) {
       await page.goto(url);
       await expect(page.locator('.window')).toHaveCount(1);
     }
@@ -217,8 +217,12 @@ test.describe('site plumbing', () => {
       await expect(page).toHaveURL(to);
       await expect(page.locator('.window')).toHaveCount(1);
     }
-    await page.goto('./twinkle/#2026-04-27-agentDrivenDev');
-    await expect(page).toHaveURL(/\/twinkle\/2026\/agent-driven-dev\/$/);
+    await page.goto('./twinkle/#2026-04-25-memorycraft');
+    await expect(page).toHaveURL(/\/twinkle\/2026\/memorycraft\/$/);
+    // 지운 Twinkle 의 예전 주소는 twinkle 폴더에 머문다 (404 아님)
+    await page.goto('./twinkle/#2026-04-28-leader');
+    await expect(page).toHaveURL(/\/twinkle\/(#.*)?$/);
+    await expect(page.locator('.window.app-files .window-title')).toHaveText('twinkle');
   });
 
   test('folders show their README and emblem; cv.pdf is built and opens', async ({ page }) => {

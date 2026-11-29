@@ -674,7 +674,7 @@ export function initWindowManager() {
     history.replaceState({ path: win.path, url: win.url }, "", location.href);
   }
 
-  // 예전 Twinkle 주소 /twinkle/#2026-04-27-agentDrivenDev → 그 노트를 연다
+  // 예전 Twinkle 주소 /twinkle/#2026-04-25-memorycraft → 그 노트를 연다
   const legacyHash = decodeURIComponent(location.hash.slice(1));
   const legacyTarget = location.pathname === "/twinkle/" ? (legacyTwinkleHashes as Record<string, string>)[legacyHash] : undefined;
   if (legacyTarget && pathOfUrl.has(legacyTarget)) {
