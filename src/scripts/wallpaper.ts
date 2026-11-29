@@ -2,7 +2,7 @@
 // 탐색기에서 파일 위에 올리면(shell:hover-node) 그 글과 이웃이 빛난다.
 // 설정: 배경화면 graph | gradient | solid, 움직임 줄이기, 강조색·테마를 따라 색이 바뀐다.
 import type { GraphData, GraphNode } from "../lib/graph";
-import { BLACK_HOLE_DURATION, BlackHole } from "./black-hole";
+import { BlackHole, blackHoleTime, type BlackHoleOptions } from "./black-hole";
 import { getSettings, onSettings, reducedMotion, resolvedTheme, type Theme } from "./settings";
 
 type RGB = [number, number, number];
@@ -116,15 +116,15 @@ function eccentricAnomaly(mean: number, eccentricity: number) {
 }
 
 // 그래프는 글 수만큼 커지므로 페이지에 넣지 않고 /wallpaper-graph.json 하나를 받아 캐시한다.
-let wallpaperReady: Promise<(() => void) | undefined> | undefined;
+let wallpaperReady: Promise<((options: BlackHoleOptions | null) => void) | undefined> | undefined;
 
 export function initWallpaper() {
   return wallpaperReady ??= loadWallpaper();
 }
 
-export async function triggerBlackHole() {
+export async function triggerBlackHole(options: BlackHoleOptions | null = {}) {
   const play = await initWallpaper();
-  play?.();
+  play?.(options);
   return Boolean(play);
 }
 
@@ -205,9 +205,9 @@ function start(canvas: HTMLCanvasElement, graph: GraphData) {
   });
 
   let reduced = reducedMotion();
-  let blackHoleStarted: number | null = null;
+  let playback: { started: number; options: BlackHoleOptions } | undefined;
   let blackHole: BlackHole | undefined;
-  const still = () => reduced && !style.alwaysRotate && blackHoleStarted === null;
+  const still = () => reduced && !style.alwaysRotate && !playback;
   let enabled = Boolean(preview) || getSettings().wallpaper === "graph";
   let ACCENT = cssColor("--accent");
   let ACCENT2 = cssColor("--accent-2");
@@ -296,7 +296,7 @@ function start(canvas: HTMLCanvasElement, graph: GraphData) {
       p.glow += (target - p.glow) * 0.12;
     });
     if (blackHoleTime !== undefined) {
-      const simulation = blackHole ??= new BlackHole(projected, cx, cy, scale);
+      const simulation = blackHole ??= new BlackHole(projected, cx, cy, scale, playback?.options);
       simulation.advance(blackHoleTime);
       const center = simulation.center(cx, cy, scale, blackHoleTime);
       holeCenter = center;
@@ -370,7 +370,7 @@ function start(canvas: HTMLCanvasElement, graph: GraphData) {
       }
     });
     if (blackHoleTime !== undefined && holeCenter) {
-      blackHole?.draw(ctx!, projected, holeCenter, Math.max(8, radius * 0.095), blackHoleTime);
+      blackHole?.draw(ctx!, projected, holeCenter, Math.max(8, radius * 0.095), scale, blackHoleTime);
     }
   }
 
@@ -385,21 +385,21 @@ function start(canvas: HTMLCanvasElement, graph: GraphData) {
   const start = performance.now();
   const frame = (now: number) => {
     const skyTime = reduced && !style.alwaysRotate ? lastT : (now - start) / 1000;
-    const elapsed = blackHoleStarted === null ? undefined : Math.max(0, (now - blackHoleStarted) / 1000);
-    if (elapsed !== undefined && elapsed >= BLACK_HOLE_DURATION) {
-      blackHoleStarted = null;
+    const scene = playback && blackHoleTime(Math.max(0, (now - playback.started) / 1000), playback.options);
+    if (playback && scene === undefined) {
+      playback = undefined;
       blackHole = undefined;
       run(false);
       if (enabled && !still()) draw(skyTime);
       return;
     }
-    draw(skyTime, elapsed);
+    draw(skyTime, scene);
     raf = requestAnimationFrame(frame); // 탭이 숨겨지면 브라우저가 알아서 멈춘다
   };
   const run = (resizeCanvas = true) => {
     cancelAnimationFrame(raf);
-    canvas.toggleAttribute("data-black-hole", blackHoleStarted !== null);
-    if (!enabled && blackHoleStarted === null) {
+    canvas.toggleAttribute("data-black-hole", Boolean(playback));
+    if (!enabled && !playback) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       return;
@@ -418,8 +418,8 @@ function start(canvas: HTMLCanvasElement, graph: GraphData) {
     run();
   });
   run();
-  return () => {
-    blackHoleStarted = performance.now();
+  return (options: BlackHoleOptions | null) => {
+    playback = options ? { started: performance.now(), options } : undefined;
     blackHole = undefined;
     run(!enabled || !w);
   };

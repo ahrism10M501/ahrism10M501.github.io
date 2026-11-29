@@ -3,6 +3,7 @@
 //       man help whoami date uname hostname fastfetch(neofetch) exit, 파이프 |, ;, 와일드카드 * ?
 import { openPath } from "../bus";
 import { triggerBlackHole } from "../wallpaper";
+import type { BlackHoleOptions } from "../black-hole";
 import { loadFs, loadText, type Fs, type FsNode } from "../fsdata";
 import { esc, h, humanSize, baseName } from "../ui";
 import { visits } from "../stats";
@@ -15,6 +16,17 @@ type Cmd = (ctx: Ctx) => Promise<Result> | Result;
 const HOST = "desktop";
 const USER = "ahrism";
 const HISTORY_KEY = "ahrism:term:history";
+const OBSERVATION_PATH = "~/twinkle/observation.log";
+const BLACK_HOLE_MANUAL: [string, string, string[]] = [
+  "blackhole [--time 초] [--binary] [--reverse] | blackhole --stop",
+  "바탕화면에 블랙홀을 생성합니다 (기본 연출 약 25초)",
+  [
+    "--time 초     생성과 복귀 사이의 유지 시간 (1~120초)",
+    "--binary      두 블랙홀의 공전과 합체",
+    "--reverse     연출을 역재생",
+    "--stop        재생을 종료하고 배경으로 복귀",
+  ],
+];
 const READ_ONLY = ["rm", "mv", "cp", "touch", "mkdir", "rmdir", "chmod", "chown", "ln", "vim", "vi", "nano", "emacs", "apt", "pip", "npm", "git"];
 
 const ok = (out: Out[] = []): Result => ({ out, err: [] });
@@ -446,10 +458,23 @@ export function mountTerminal(body: HTMLElement, onExit: () => void): TerminalHa
     echo: ({ args }) => ok([line(args.join(" "))]),
     clear: () => { out.replaceChildren(); return ok(); },
     async blackhole({ args }) {
-      if (args.length) return fail("사용법: blackhole");
-      return await triggerBlackHole()
-        ? ok([line("블랙홀이 생성됐습니다.")])
-        : fail("blackhole: 별자리를 불러오지 못했습니다.");
+      const stop = args.length === 1 && args[0] === "--stop";
+      const options: BlackHoleOptions = {};
+      for (let i = 0; i < args.length && !stop; i++) {
+        const arg = args[i];
+        if (arg === "--time" && options.time === undefined) {
+          const raw = args[++i] ?? "";
+          const time = Number(raw);
+          if (!/^\d+(\.\d+)?$/.test(raw) || time < 1 || time > 120) {
+            return fail("blackhole: --time에 1~120초 사이의 숫자를 입력하세요.");
+          }
+          options.time = time;
+        } else if (arg === "--binary" && !options.binary) options.binary = true;
+        else if (arg === "--reverse" && !options.reverse) options.reverse = true;
+        else return fail(`사용법: ${BLACK_HOLE_MANUAL[0]}`);
+      }
+      if (!await triggerBlackHole(stop ? null : options)) return fail("blackhole: 별자리를 불러오지 못했습니다.");
+      return ok([line(stop ? "블랙홀 연출을 종료했습니다." : "블랙홀이 생성됐습니다.")]);
     },
     history: () => ok(history.map((c, i) => line(`${String(i + 1).padStart(5)}  ${c}`))),
     whoami: () => ok([line(USER)]),
@@ -487,7 +512,7 @@ export function mountTerminal(body: HTMLElement, onExit: () => void): TerminalHa
         ["OS", "ahrism desktop (Astro 7)"],
         ["Shell", "ahsh 1.0"],
         ["Posts", `${count("~/posts")}개`],
-        ["Twinkle", `${count("~/twinkle")}개`],
+        ["Twinkle", `${count("~/twinkle/", "twinkle")}개`],
         ["Projects", `${count("~/projects")}개`],
         ["Uptime", `${Math.floor(up / 60)}분 ${up % 60}초`],
         ...(visitors === null ? [] : [["Visitors", `${visitors.toLocaleString("ko-KR")}명`] as [string, string]]),
@@ -496,10 +521,16 @@ export function mountTerminal(body: HTMLElement, onExit: () => void): TerminalHa
       ];
       const rows = Math.max(logo.length, info.length);
       const res: Out[] = [];
+      const observation = fs.get(OBSERVATION_PATH);
       for (let i = 0; i < rows; i++) {
         const l = logo[i] ?? " ".repeat(13);
         const [k, v] = info[i] ?? ["", ""];
         res.push(line(`${l}  ${k ? k + ": " : ""}${v}`, `<span class="t-logo">${esc(l)}</span>  ${k ? `<span class="t-key">${esc(k)}</span>: ` : i === 0 ? "" : ""}${i === 0 ? `<span class="t-user">${esc(v)}</span>` : esc(v)}`));
+        if (k === "Twinkle" && observation) {
+          const clue = "관측 로그에 미확인 신호 1건";
+          const indent = " ".repeat(15);
+          res.push(line(indent + clue, `${indent}<a class="t-twinkle t-link" data-p="${esc(observation.p)}" href="${esc(observation.u)}">${clue}</a>`));
+        }
       }
       res.push(line("", `<span class="t-logo">${" ".repeat(13)}</span>  ${["#cccccc", "#dc00c9", "#4a62ff", "#a878ff", "#f0d264", "#ff5c5c"].map((c) => `<span class="t-swatch" style="background:${c}"></span>`).join("")}`));
       return ok(res);
@@ -532,7 +563,7 @@ export function mountTerminal(body: HTMLElement, onExit: () => void): TerminalHa
   }
 
   function manPage(name: string): Result {
-    const m = MANUAL[name === "neofetch" ? "fastfetch" : name === "xdg-open" ? "open" : name];
+    const m = name === "blackhole" ? BLACK_HOLE_MANUAL : MANUAL[name === "neofetch" ? "fastfetch" : name === "xdg-open" ? "open" : name];
     if (!m) return fail(`${name} 에 대한 설명서가 없습니다`);
     const [usage, desc, opts] = m;
     return ok([
@@ -702,6 +733,7 @@ export function mountTerminal(body: HTMLElement, onExit: () => void): TerminalHa
   out.addEventListener("click", async (e) => {
     const t = (e.target as HTMLElement).closest<HTMLElement>("[data-p]");
     if (!t) return;
+    e.preventDefault();
     const n = (await loadFs()).get(t.dataset.p!);
     if (n) openPath({ path: n.lk ?? n.p, url: n.u, kind: n.t === "d" ? "dir" : n.k, title: n.ti });
   });

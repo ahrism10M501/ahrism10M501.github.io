@@ -254,6 +254,7 @@ async function build(): Promise<VDir> {
     });
     placed.push({ node });
   }
+  insert(root, ["twinkle", "observation.log"], { kind: "text", url: "/assets/observation.log" });
   for (const e of await getCollection("projects")) {
     insert(root, segments(e.filePath, ["projects", `${e.id}.md`]), {
       kind: "md", url: `/projects/${e.id}/`, title: e.data.title, id: `projects/${e.id}`,

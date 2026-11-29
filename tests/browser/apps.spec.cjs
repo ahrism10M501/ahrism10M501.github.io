@@ -99,6 +99,42 @@ test.describe('terminal', () => {
   }
   const output = (page) => page.locator('.term-out').innerText();
 
+  test('finds the black hole through fastfetch and controls playback', async ({ page }) => {
+    const errors = collectErrors(page);
+    await openTerm(page);
+    await run(page, 'help');
+    expect(await output(page)).not.toContain('blackhole');
+    await run(page, 'fastfetch');
+    await page.getByRole('link', { name: '관측 로그에 미확인 신호 1건' }).click();
+    const log = page.locator('.window.app-text');
+    await expect(log).toContainText('재현 명령  blackhole');
+    await log.locator('[data-win="close"]').click();
+    await run(page, 'cat ~/twinkle/observation.log');
+    expect(await output(page)).toContain('재현 명령  blackhole');
+    await run(page, 'blackhole --help');
+    expect(await output(page)).toContain('--time 초');
+
+    await page.clock.install();
+    const canvas = page.locator('#wallpaper[data-black-hole]');
+    await run(page, 'blackhole --time 0');
+    expect(await output(page)).toContain('1~120초');
+    await expect(canvas).toHaveCount(0);
+
+    await run(page, 'blackhole --binary --reverse --time 2');
+    await expect(canvas).toHaveCount(1);
+    await page.clock.fastForward(10_000);
+    await page.clock.fastForward(2_000);
+    await expect(canvas).toHaveCount(1);
+    await page.clock.fastForward(2_000);
+    await expect(canvas).toHaveCount(0);
+
+    await run(page, 'blackhole');
+    await expect(canvas).toHaveCount(1);
+    await run(page, 'blackhole --stop');
+    await expect(canvas).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
   test('ls, cd, pwd and errors', async ({ page }) => {
     await openTerm(page);
     await run(page, 'ls');

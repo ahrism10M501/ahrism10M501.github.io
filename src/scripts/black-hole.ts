@@ -1,6 +1,29 @@
 import { capturedPhoton, PhotonDisk } from "./photon-disk";
+import { BinaryBlackHole } from "./binary-black-hole";
 
 export const BLACK_HOLE_DURATION = 25;
+const FORMATION = 2.6;
+const FADE_START = 16;
+
+export interface BlackHoleOptions {
+  time?: number;
+  binary?: boolean;
+  reverse?: boolean;
+}
+
+export function blackHoleTime(elapsed: number, { time, reverse }: BlackHoleOptions) {
+  const active = time ?? FADE_START - FORMATION;
+  const end = FORMATION + active;
+  let scene = elapsed;
+  if (time !== undefined && elapsed > FORMATION) {
+    scene = elapsed < end
+      ? FORMATION + (elapsed - FORMATION) * (FADE_START - FORMATION) / active
+      : FADE_START + (elapsed - end);
+  }
+  if (scene >= BLACK_HOLE_DURATION) return undefined;
+  return reverse ? BLACK_HOLE_DURATION - scene : scene;
+}
+
 const GRAVITY = 0.00115;
 const SCHWARZSCHILD_RADIUS = 0.036;
 const CAPTURE_RADIUS = 0.048;
@@ -25,17 +48,24 @@ const smooth = (x: number) => {
 };
 
 export class BlackHole {
-  private time = 0;
-  private readonly stars: Star[];
+  private tick = 0;
+  private stars: Star[];
   private readonly streams: Stream[] = [];
+  private readonly checkpoints: Star[][] = [];
+  private readonly binary?: BinaryBlackHole;
   private disk?: PhotonDisk;
 
-  constructor(points: Point[], cx: number, cy: number, scale: number) {
+  constructor(points: Point[], cx: number, cy: number, scale: number, private readonly options: BlackHoleOptions = {}) {
+    if (options.binary) this.binary = new BinaryBlackHole();
     this.stars = points.map((point, i) => {
       const x = (point.x - cx) / scale;
       const y = (point.y - cy) / scale;
       const r = Math.hypot(x, y);
       const order = i * 0.61803398875 % 1;
+      if (options.binary) {
+        const angularSpeed = (i % 3 ? 1 : -1) * Math.sqrt(GRAVITY / (r * r + 0.12 ** 2) ** 1.5);
+        return { x, y, vx: -y * angularSpeed, vy: x * angularSpeed };
+      }
       if (r > 0.14) {
         const launch = 0.18 + 2.7 * r + 0.8 * order;
         const duration = 1.7 + 3.4 * r;
@@ -64,9 +94,11 @@ export class BlackHole {
         vy: (-inward * y + direction * tangential * x) / r,
       };
     });
+    if (options.reverse) this.checkpoints.push(this.stars.map((star) => ({ ...star })));
   }
 
   center(cx: number, cy: number, scale: number, elapsed: number) {
+    if (this.binary) return { x: cx, y: cy };
     const drift = smooth(elapsed / 4) * (1 - smooth((elapsed - 13) / 5));
     return {
       x: cx + scale * 0.092 * drift * Math.sin(elapsed * 0.38),
@@ -75,18 +107,29 @@ export class BlackHole {
   }
 
   advance(elapsed: number) {
-    const end = Math.min(elapsed, BLACK_HOLE_DURATION);
-    while (this.time + STEP <= end) {
-      this.time += STEP;
-      const gravity = GRAVITY * (1 - smooth((this.time - 13) / 5));
+    const target = Math.floor(Math.min(elapsed, BLACK_HOLE_DURATION) / STEP);
+    if (target < this.tick) {
+      const checkpoint = Math.floor(target / 120);
+      this.tick = checkpoint * 120;
+      this.stars = this.checkpoints[checkpoint].map((star) => ({ ...star }));
+    }
+    while (this.tick < target) {
+      const time = ++this.tick * STEP;
+      const fade = 1 - smooth((time - 13) / 5);
+      const gravity = GRAVITY * fade;
+      this.binary?.advance(time);
       for (const star of this.stars) {
         if (star.capturedAt !== undefined) continue;
-        if (gravity > 0) this.kick(star, gravity);
+        if (this.binary) this.binary.kick(star, STEP * fade);
+        else if (gravity > 0) this.kick(star, gravity);
         star.x += star.vx * STEP;
         star.y += star.vy * STEP;
-        if (gravity <= 0) continue;
-        if (Math.hypot(star.x, star.y) <= CAPTURE_RADIUS) star.capturedAt = this.time;
+        if (this.binary || gravity <= 0) continue;
+        if (Math.hypot(star.x, star.y) <= CAPTURE_RADIUS) star.capturedAt = time;
         else this.kick(star, gravity);
+      }
+      if (this.options.reverse && this.tick % 120 === 0 && this.tick / 120 === this.checkpoints.length) {
+        this.checkpoints.push(this.stars.map((star) => ({ ...star })));
       }
     }
   }
@@ -99,15 +142,19 @@ export class BlackHole {
     }
 
     // Blend against the live sky so both position and velocity match at the two handoffs.
-    const influence = smooth(elapsed / 2.6) * (1 - smooth((elapsed - 13) / (BLACK_HOLE_DURATION - 13)));
+    const influence = smooth(elapsed / FORMATION) * (1 - smooth((elapsed - 13) / (BLACK_HOLE_DURATION - 13)));
     const drift = 1 - smooth(Math.hypot(star.x, star.y) / 0.8);
     point.x += (cx + (center.x - cx) * drift + star.x * scale - point.x) * influence;
     point.y += (cy + (center.y - cy) * drift + star.y * scale - point.y) * influence;
     return star.capturedAt === undefined ? 1 : 1 - smooth(elapsed / 2.6) * smooth((elapsed - star.capturedAt) / 0.25);
   }
 
-  draw(ctx: CanvasRenderingContext2D, points: Point[], center: Point, size: number, elapsed: number) {
-    const visibility = 1 - smooth((elapsed - 16) / 2);
+  draw(ctx: CanvasRenderingContext2D, points: Point[], center: Point, size: number, scale: number, elapsed: number) {
+    if (this.binary) {
+      this.binary.draw(ctx, center.x, center.y, scale, size, elapsed);
+      return;
+    }
+    const visibility = 1 - smooth((elapsed - FADE_START) / 2);
     if (visibility <= 0) return;
 
     ctx.save();
