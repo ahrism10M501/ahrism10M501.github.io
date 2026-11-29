@@ -105,6 +105,64 @@ function subdir(parent: VDir, name: string, extra: Partial<VDir> = {}): VDir {
   return d;
 }
 
+function subdirPath(root: VDir, segs: string[]): VDir {
+  return segs.reduce((d, s) => subdir(d, s), root);
+}
+
+type ImageOwner = { dirs: string[]; label: string };
+
+/**
+ * public/images 는 eon-editor 가 `YYYY-슬러그-파일.png` 로 한 폴더에 쌓는다.
+ * ~/images 에서는 그 사진을 쓰는 글별 폴더(~/images/2025/simple-alu/)로 묶어 보여 준다.
+ * 아무 글도 안 쓰는 사진은 이름 앞부분(`2026-nn2-`)이 같은 사진의 글로 간다. 그래도 없으면 맨 위.
+ */
+async function imageOwners() {
+  const byFile = new Map<string, ImageOwner>();
+  const stem = (p?: string) => (p ?? "").replaceAll("\\", "/").split("/").pop()!.replace(/\.[^.]+$/, "");
+  const scan = (filePath: string | undefined, owner: ImageOwner) => {
+    let raw = "";
+    try {
+      raw = filePath ? readFileSync(filePath, "utf8") : "";
+    } catch {
+      return;
+    }
+    for (const m of raw.matchAll(/\/images\/([\w./%-]+?\.(?:png|jpe?g|webp|gif|svg|avif))/gi)) {
+      const rel = decodeURIComponent(m[1]);
+      if (!byFile.has(rel)) byFile.set(rel, owner); // 먼저 쓴 글이 주인 (글 → Twinkle → 프로젝트 → CV)
+    }
+  };
+  const dated = async (name: "posts" | "notebooks" | "twinkle") => {
+    for (const e of await getCollection(name)) {
+      if ("draft" in e.data && e.data.draft) continue;
+      const year = segments(e.filePath, []).find((s) => /^\d{4}$/.test(s)) ?? String(entryDate(e)?.getFullYear() ?? "");
+      const slug = stem(e.filePath).replace(/^\d{4}-\d{2}-\d{2}-/, "") || e.id;
+      scan(e.filePath, { dirs: [year, slug].filter(Boolean), label: e.data.title });
+    }
+  };
+  await dated("posts");
+  await dated("notebooks");
+  await dated("twinkle");
+  for (const e of await getCollection("projects")) scan(e.filePath, { dirs: ["projects", e.id], label: e.data.title });
+  for (const e of await getCollection("cv")) scan(e.filePath, { dirs: ["cv"], label: "CV" });
+
+  const known = [...byFile.entries()];
+  return {
+    of(rel: string): ImageOwner | undefined {
+      const hit = byFile.get(rel);
+      if (hit) return hit;
+      // 이름 앞부분이 가장 길게 겹치는 사진의 글. "2026-nn2-" 처럼 연도 뒤 한 조각 이상 같아야 한다.
+      let best: ImageOwner | undefined, bestLen = 0;
+      for (const [f, o] of known) {
+        let i = 0;
+        while (i < f.length && f[i] === rel[i]) i++;
+        const common = f.slice(0, f.lastIndexOf("-", i - 1) + 1); // 하이픈에서 끊는다
+        if (/^\d{4}-[^-]+-/.test(common) && common.length > bestLen) [best, bestLen] = [o, common.length];
+      }
+      return best;
+    },
+  };
+}
+
 /** 실제 파일을 가리키는 바로가기를 dir 안에 만든다 */
 function linkInto(dir: VDir, target: VFile) {
   const { type: _t, name, path, ...rest } = target;
@@ -141,6 +199,7 @@ async function build(): Promise<VDir> {
     root.children.push({ type: "dir", name, path: `~/${name}`, url: "", children: [], meta: { tone: "gray" } });
   }
   // public/images → ~/images, public/files → ~/files
+  const owners = await imageOwners();
   for (const top of ["images", "files"]) {
     const base = join("public", top);
     let entries: string[] = [];
@@ -154,9 +213,15 @@ async function build(): Promise<VDir> {
       const st = statSync(abs);
       if (!st.isFile() || rel.split("/").some((s) => s.startsWith(".")) || /(^|\/)README\.md$/.test(rel)) continue;
       const kind = ASSET_KIND.find(([re]) => re.test(rel))?.[1] ?? "text";
-      insert(root, [top, ...rel.split("/")], {
-        kind, url: `/${top}/${rel}`, size: st.size, date: ymd(st.mtime),
-      });
+      const name = rel.split("/").pop()!;
+      const owner = top === "images" ? owners.of(rel) : undefined;
+      let segs = [top, ...rel.split("/")];
+      if (owner) {
+        segs = [top, ...owner.dirs, name];
+        // 폴더 이름은 슬러그, 보이는 이름은 글 제목
+        subdir(subdirPath(root, segs.slice(0, -2)), owner.dirs.at(-1)!, { label: owner.label });
+      }
+      insert(root, segs, { kind, url: `/${top}/${rel}`, size: st.size, date: ymd(st.mtime) });
     }
   }
 

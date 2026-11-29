@@ -31,6 +31,7 @@ PDF 생성과 테스트에는 Chromium이 필요합니다: `npx playwright insta
 | 이미지 | `public/images/YYYY-슬러그-파일.png` | `/images/...` |
 | 첨부 | `public/files/YYYY-슬러그/...` | `/files/...` |
 
+- 이미지는 한 폴더에 쌓아 두면 됩니다. `~/images`에서는 그 사진을 쓰는 글별 폴더(`~/images/2025/simple-alu/`, `~/images/projects/…`)로 묶여 보입니다. 아무 글도 안 쓰는 사진은 이름 앞부분(`2026-nn2-`)이 같은 글로 갑니다.
 - 날짜는 파일 이름에서 읽습니다. 머리말에 `draft: true`를 쓰면 빌드에서 빠집니다.
 - `.ipynb` 글은 첫 셀(Markdown)에 `---` 머리말을 씁니다.
 - 머리말 형식은 `src/content.config.ts`가 검사합니다. 틀리면 빌드가 멈추고 어디가 틀렸는지 알려 줍니다.
