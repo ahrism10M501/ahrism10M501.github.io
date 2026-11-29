@@ -51,7 +51,6 @@
 
 ## eon-editor 연동
 
-- [ ] eon-editor 기본 분류값 — `.eon-editor.json` 의 posts `defaultCategory: seminar`, twinkle `notice` 가 `src/data/labels.yml` 에 없음 (twinkle 은 스키마가 thought 로 받아 줌)
 - [ ] 폴더 `README.md` 가 eon-editor 글 목록에 보이는 문제 (eon-editor 쪽에서 README 제외 옵션)
 - [ ] `.ipynb` 글이 eon-editor 글 목록에 안 나옴
 
