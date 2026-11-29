@@ -18,11 +18,11 @@ const label = (k: string, v: string) => (k === "email" ? v : v.replace(/^https?:
     <title>{name} — CV</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
     <style is:inline>
-      @page { size: A4; margin: 18mm 16mm; }
+      @page { size: A4; margin: 16mm 15mm; }
       * { box-sizing: border-box; }
-      body { margin: 0; color: #1a1a1a; font: 10.5pt/1.65 "Pretendard Variable", Pretendard, system-ui, sans-serif; word-break: keep-all; }
+      body { margin: 0; color: #1a1a1a; font: 10pt/1.55 "Pretendard Variable", Pretendard, system-ui, sans-serif; word-break: keep-all; }
       main { max-width: 178mm; margin: 0 auto; }
-      header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12mm; padding-bottom: 5mm; border-bottom: 2px solid #dc00c9; margin-bottom: 6mm; }
+      header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12mm; padding-bottom: 4mm; border-bottom: 2px solid #dc00c9; margin-bottom: 5mm; }
       h1 { margin: 0; font-size: 24pt; letter-spacing: -0.01em; }
       .headline { margin: 1mm 0 0; color: #555; font-size: 11pt; }
       .links { margin: 0; padding: 0; list-style: none; text-align: right; font-size: 9pt; color: #444; }
@@ -30,19 +30,19 @@ const label = (k: string, v: string) => (k === "email" ? v : v.replace(/^https?:
       .links a { color: inherit; text-decoration: none; }
       header > div { flex: 1; min-width: 0; }
       .links b { color: #4a62ff; font-weight: 600; margin-right: 2mm; }
-      h2 { margin: 7mm 0 2.5mm; font-size: 12.5pt; color: #4a62ff; letter-spacing: 0.02em; break-after: avoid; }
+      h2 { margin: 6mm 0 2mm; font-size: 12pt; color: #4a62ff; letter-spacing: 0.02em; break-after: avoid; }
       p { margin: 0 0 2.5mm; }
       ul { margin: 0 0 2mm; padding-left: 4.5mm; }
-      li { margin: 0 0 1.2mm; break-inside: avoid; }
+      li { margin: 0 0 0.8mm; break-inside: avoid; }
       strong { color: #000; }
       a { color: #4a62ff; }
-      h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; margin: 4.5mm 0 0.6mm; font-size: 10.8pt; color: #000; break-after: avoid; }
+      h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; margin: 3.5mm 0 0.4mm; font-size: 10.8pt; color: #000; break-after: avoid; }
       h3 .when { flex: none; font-size: 9.5pt; font-weight: 500; color: #555; }
       h3 + p { margin: 0 0 1.5mm; font-size: 9.5pt; color: #555; }
       h3 + p em { font-style: normal; }
-      table { width: 100%; border-collapse: collapse; margin: 0 0 3mm; font-size: 9.6pt; line-height: 1.5; }
+      table { width: 100%; border-collapse: collapse; margin: 0 0 2.5mm; font-size: 9.3pt; line-height: 1.45; }
       tr { break-inside: avoid; }
-      th, td { text-align: left; vertical-align: top; padding: 1.3mm 2.5mm 1.3mm 0; border-bottom: 0.6px solid #d6d6d6; }
+      th, td { text-align: left; vertical-align: top; padding: 1mm 2.5mm 1mm 0; border-bottom: 0.6px solid #d6d6d6; }
       th { font-weight: 600; color: #4a62ff; border-bottom: 1px solid #4a62ff; }
       td:first-child { white-space: nowrap; font-weight: 500; }
       @media screen { body { background: #e9e9e9; padding: 12mm 0; } main { background: #fff; padding: 18mm 16mm; box-shadow: 0 2px 12px rgba(0,0,0,.15); } }

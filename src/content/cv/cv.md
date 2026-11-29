@@ -43,7 +43,9 @@ Experienced in simulation-based robot learning with Isaac Sim and Isaac Lab, fro
 
 ## Military Service
 
-### Bridge Construction Specialist, Republic of Korea Army <span class="when">2023.03 – 2024.09</span>
+### Sergeant, Republic of Korea Army <span class="when">2023.03 – 2024.09</span>
+
+*Bridge Construction Specialist · Honorably discharged upon completion of mandatory service*
 
 ## Projects
 
@@ -54,6 +56,15 @@ Experienced in simulation-based robot learning with Isaac Sim and Isaac Lab, fro
 - Integrated Isaac Sim with Meta Quest 3 through CloudXR streaming, enabling 6-DoF end-effector teleoperation with damped-least-squares inverse kinematics and workspace, reach, and tilt constraints.
 - Mirrored the simulated arm to the physical A0912 in real time via ROS 2 (`servoj_stream`), and drove the wafer gripper through a calibrated Dynamixel bridge on a Jetson over Wi-Fi; added a passthrough mode that overlays the simulated arm on the real one.
 - Built the Isaac Lab experiment environments (pipette and wafer handling, Robotiq block picking, Push-T with reinforcement-learning and visual imitation-learning baselines) and a demonstration-recording pipeline.
+
+### "Quietly, Louder": On-Device Hearing-Assistive Display, Hanium ICT Mentoring <span class="when">2026.03 – 2026.11</span>
+
+*Team lead, team of five · Jetson Orin Nano · PyTorch · FastAPI · [Project](https://ahrism10m501.github.io/projects/hanium-2026/) · [Video](https://youtu.be/b4waiVRr3-M)*
+
+- Led the development of a display-integrated assistive device that classifies non-speech environmental sounds, estimates their direction, and presents them as onomatopoeia captions on a 5-inch LCD, entirely on-device.
+- Trained the sound classifier by knowledge distillation from a fine-tuned CED-Small teacher to a causal TCN student; relabeling the training data and switching to clip-level threshold selection raised macro F1 from 0.160 to 0.322 with the same weights.
+- Implemented SRP-PHAT direction-of-arrival estimation with confidence gating, sound-source tracking, and a FastAPI/WebSocket gateway; every stage ran within the 100 ms cycle on the Jetson (slowest stage p95 11.8 ms).
+- Built a hash-verified offline deployment package for the Jetson with inference identical to the development PC. Entered in the 2026 Hanium contest.
 
 ### IGZO TFT Design, Simulation, and Fabrication <span class="when">2026</span>
 
@@ -69,7 +80,7 @@ Experienced in simulation-based robot learning with Isaac Sim and Isaac Lab, fro
 - Proposed a captioning system for deaf and hard-of-hearing viewers that converts sounds into onomatopoeia and displays them as animated captions on the object producing the sound.
 - Built an onomatopoeia-labeled dataset from AI Hub image–sound data (9 kitchen-sound classes) by clustering OpenL3 audio embeddings with k-means.
 - Benchmarked a custom ResNet audio classifier against YAMNet (precision 94% vs. 89%) and YOLOv8 against SSD and a custom detector (mAP@0.5 94% vs. 42% and 17%), and integrated them into a real-time pipeline with VAD filtering and an OpenCV caption-animation library.
-- Analyzed failure modes in the final report (dataset mismatch, microphone dependence); the concept is being developed into a product through the 2026 Hanium ICT Mentoring program.
+- Analyzed failure modes in the final report (dataset mismatch, microphone dependence); the concept was later rebuilt as an on-device product in the 2026 Hanium ICT Mentoring program.
 
 ### Web Platforms <span class="when">2026</span>
 
@@ -103,7 +114,7 @@ Uses Claude Code, OpenAI Codex, and Google Antigravity daily as core development
 | Area | Skills |
 |---|---|
 | Programming | Python, C/C++, MATLAB, JavaScript/TypeScript |
-| Robot Learning | Isaac Sim, Isaac Lab, MuJoCo, reinforcement learning (PPO, rsl_rl), imitation learning, motion retargeting (GMR), XR teleoperation (Meta Quest 3), ROS 2 |
-| AI and Vision | PyTorch, NumPy, scikit-learn, YOLO |
+| Robot Learning | Isaac Sim, Isaac Lab, MuJoCo, RL (PPO), imitation learning, GMR retargeting, XR teleoperation, ROS&nbsp;2 |
+| AI, Audio, Vision | PyTorch, scikit-learn, YOLO, knowledge distillation, sound classification, SRP-PHAT DoA |
 | Hardware | KLayout, DEVSIM/TCAD, Simulink, Arduino, digital logic design |
-| Tools | Claude Code, Codex, Antigravity, Git, GitHub Actions, Docker |
+| Edge and Tools | NVIDIA Jetson, FastAPI, Claude Code, Codex, Antigravity, Git, GitHub Actions, Docker |
