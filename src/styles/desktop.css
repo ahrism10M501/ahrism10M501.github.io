@@ -170,6 +170,7 @@ a { color: inherit; }
 /* ── 데스크톱 ─────────────────────────────────────────── */
 .desktop {
   position: relative;
+  isolation: isolate;
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -228,14 +229,15 @@ a { color: inherit; }
 
 /* ── 탐색기 ──────────────────────────────────────────── */
 .explorer {
-  position: relative;
-  flex: none;
+  position: absolute;
+  inset: 0 0 0 auto;
   width: var(--explorer-w);
   display: flex;
   flex-direction: column;
   background: var(--glass-panel);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(2px);
   border-left: 1px solid var(--border);
+  box-shadow: -10px 0 30px var(--shadow);
   font-size: 13px;
   z-index: 30;
 }
@@ -420,12 +422,8 @@ body.explorer-closed .explorer { display: none; }
   }
   .desk-icon { position: static; width: auto; }
   .explorer {
-    position: fixed;
-    top: var(--topbar-h);
-    right: 0;
-    bottom: 60px;
+    bottom: calc(60px + env(safe-area-inset-bottom));
     width: min(86vw, 320px) !important;
-    box-shadow: -10px 0 30px var(--shadow);
   }
   .explorer-resize { display: none; }
   .tree-row { height: 32px; }

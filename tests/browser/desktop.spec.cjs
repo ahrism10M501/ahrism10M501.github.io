@@ -44,6 +44,7 @@ test.describe('desktop shell', () => {
     await expect(page.locator('#explorer .tree-item.is-active')).toHaveCount(2); // 실제 파일 + 분야 폴더 바로가기
 
     // 이미 열린 파일을 다시 열면 새 창 대신 그 창이 앞으로
+    await page.locator('.topbar [data-action="toggle-explorer"]').click();
     await page.locator('#explorer .tree-item[data-path="~/posts/2026"] > .tree-row').click(); // 연도 폴더는 기본으로 접혀 있다
     await page.locator('#explorer .tree-item:not([data-link])[data-path$="nn1.md"] .tree-row').click();
     await expect(page.locator('.window')).toHaveCount(2);
@@ -133,6 +134,7 @@ test.describe('desktop shell', () => {
     await expect(win.locator('h1').first()).toContainText('ALU');
     await expect(page).toHaveTitle(/ALU/);
 
+    await page.locator('.topbar [data-action="toggle-explorer"]').click();
     await page.locator('#explorer .tree-item[data-path="~/projects"] > .tree-row').click();
     await page.locator('#explorer .tree-item:not([data-link])[data-path$="eon-club.md"] .tree-row').click();
     await expect(page).toHaveURL(/\/projects\/eon-club\/$/);
@@ -140,6 +142,31 @@ test.describe('desktop shell', () => {
     await expect(page).toHaveURL(/\/posts\/2025\/simple-alu\/$/);
     await expect(page.locator('.window.is-focused .window-title')).toHaveText(/simple-alu/);
     expect(errors).toEqual([]);
+  });
+
+  test('the explorer overlays the desktop without moving it when opened or resized', async ({ page }) => {
+    await page.goto('./');
+    const desktop = page.locator('#desktop');
+    const explorer = page.locator('#explorer');
+    const toggle = page.locator('.topbar [data-action="toggle-explorer"]');
+    const original = await desktop.boundingBox();
+    await expect(explorer).toBeHidden();
+    await toggle.click();
+    await expect(explorer).toBeVisible();
+    expect(await desktop.boundingBox()).toEqual(original);
+    const panel = await explorer.boundingBox();
+    expect(panel.x + panel.width).toBe(original.x + original.width);
+
+    const handle = await explorer.locator('.explorer-resize').boundingBox();
+    await page.mouse.move(handle.x + handle.width / 2, handle.y + 50);
+    await page.mouse.down();
+    await page.mouse.move(handle.x - 50, handle.y + 50, { steps: 5 });
+    await page.mouse.up();
+    expect((await explorer.boundingBox()).width).toBeGreaterThan(panel.width);
+    expect(await desktop.boundingBox()).toEqual(original);
+    await toggle.click();
+    await expect(explorer).toBeHidden();
+    expect(await desktop.boundingBox()).toEqual(original);
   });
 
   test('every page builds a window without broken images', async ({ page }) => {

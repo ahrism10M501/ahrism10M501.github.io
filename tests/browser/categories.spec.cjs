@@ -36,8 +36,11 @@ test('tags: aliases merge, #tag search, tag links and the tags command', async (
   await page.locator('.window .doc-tag', { hasText: '#딥러닝' }).click();
   await expect(page.locator('.window.app-files .window-title')).toHaveText('딥러닝');
 
+  const toggle = page.locator('.topbar [data-action="toggle-explorer"]');
+  await toggle.click();
   await page.locator('.explorer-search input').fill('#소켓');
   await expect(page.locator('#explorer .tree-item.is-match')).toHaveCount(3);
+  await toggle.click();
 
   await page.keyboard.press('Control+k');
   await page.locator('.ov-input').fill('#디자인');

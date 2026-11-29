@@ -32,8 +32,17 @@ export async function initExplorer() {
   const panel = document.getElementById("explorer");
   if (!panel) return ready();
   const tree = panel.querySelector<HTMLElement>('[role="tree"]')!;
-  // 열림·폭은 트리를 기다리지 않고 먼저 (좁은 화면에서 잠깐 보였다 사라지지 않게)
-  document.body.classList.toggle("explorer-closed", isNarrow() ? true : !store.get("explorer:open", true));
+  // 트리를 불러오는 동안에도 탐색기를 열고 닫을 수 있다.
+  const toggles = document.querySelectorAll<HTMLButtonElement>('[data-action="toggle-explorer"]');
+  const setOpen = (open: boolean) => {
+    document.body.classList.toggle("explorer-closed", !open);
+    toggles.forEach((b) => b.closest(".topbar") && b.setAttribute("aria-pressed", String(open)));
+    if (!isNarrow()) store.set("explorer:open", open);
+  };
+  setOpen(!isNarrow() && store.get("explorer:open", false));
+  toggles.forEach((b) =>
+    b.addEventListener("click", () => setOpen(document.body.classList.contains("explorer-closed"))),
+  );
   document.documentElement.style.setProperty("--explorer-w", `${Math.min(MAX_W, Math.max(MIN_W, store.get("explorer:width", 272)))}px`);
   await mountTree(tree);
   const items = Array.from(tree.querySelectorAll<HTMLLIElement>('[role="treeitem"]'));
@@ -190,24 +199,11 @@ export async function initExplorer() {
       panel.classList.remove("is-resizing");
       handle.removeEventListener("pointermove", move);
       handle.removeEventListener("pointerup", up);
-      window.dispatchEvent(new Event("resize"));
     };
     handle.addEventListener("pointermove", move);
     handle.addEventListener("pointerup", up);
   });
 
-  // ── 열고 닫기 ──
-  const toggles = document.querySelectorAll<HTMLButtonElement>('[data-action="toggle-explorer"]');
-  const setOpen = (open: boolean) => {
-    document.body.classList.toggle("explorer-closed", !open);
-    toggles.forEach((b) => b.closest(".topbar") && b.setAttribute("aria-pressed", String(open)));
-    if (!isNarrow()) store.set("explorer:open", open);
-    window.dispatchEvent(new Event("resize"));
-  };
-  setOpen(isNarrow() ? false : store.get("explorer:open", true));
-  toggles.forEach((b) =>
-    b.addEventListener("click", () => setOpen(document.body.classList.contains("explorer-closed"))),
-  );
   window.addEventListener("keydown", (e) => {
     if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "e") {
       e.preventDefault();

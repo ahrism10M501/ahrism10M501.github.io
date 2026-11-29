@@ -46,7 +46,7 @@ const CLIENT_ICONS = [
     <!-- 방문 통계 (쿠키 없음). localhost 는 세지 않는다. 창을 열 때 세는 건 src/scripts/stats.ts -->
     <script is:inline async data-goatcounter={`https://${SITE.goatcounter}.goatcounter.com/count`} src="//gc.zgo.at/count.js"></script>
   </head>
-  <body>
+  <body class="explorer-closed">
     <canvas class="wallpaper" id="wallpaper" aria-hidden="true"></canvas>
     {import.meta.env.DEV && (
       <label class="wallpaper-preview" id="wallpaper-preview" hidden>
