@@ -1,5 +1,6 @@
 // Editor 앱: Source / Split / Preview 전환, Split에서 두 칸 스크롤 맞추기.
-// 창이 좁으면(760px 미만) Split이라도 미리보기만 보인다.
+// 모바일이나 좁은 창에서는 Split이라도 미리보기만 보인다.
+import { isNarrow } from "../bus";
 import { visits } from "../stats";
 const LABEL: Record<string, string> = { source: "Source", split: "Split", preview: "Preview" };
 const NARROW = 760;
@@ -39,10 +40,12 @@ function initEditor(ed: HTMLElement) {
     e.preventDefault();
   });
 
-  new ResizeObserver(() => {
-    ed.classList.toggle("is-narrow", ed.clientWidth < NARROW);
+  const updateWidth = () => {
+    ed.classList.toggle("is-narrow", isNarrow() || ed.clientWidth < NARROW);
     render();
-  }).observe(ed);
+  };
+  updateWidth();
+  new ResizeObserver(updateWidth).observe(ed);
 
   // 스크롤 맞추기: 비율로. 한쪽을 움직이는 동안 반대쪽 이벤트는 무시한다.
   let driver: HTMLElement | null = null;

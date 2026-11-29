@@ -84,6 +84,11 @@ test.describe('desktop shell', () => {
     await page.mouse.move(desk.x + 1, desk.y + 300, { steps: 8 });
     await page.mouse.up();
     await expect(win).toHaveClass(/is-snap-left/);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(win).toHaveClass(/is-maximized/);
+    expect((await win.boundingBox()).width).toBe(390);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(win).toHaveClass(/is-snap-left/);
 
     // 제목줄 더블클릭 = 최대화
     await win.locator('.window-titlebar').dblclick({ position: { x: 300, y: 18 } });
@@ -158,6 +163,43 @@ test.describe('narrow screen', () => {
     await expect(win).toHaveClass(/is-maximized/);
     await expect(page.locator('#explorer')).toBeHidden();
   });
+
+  test('wide equations and notebook code scroll inside their own blocks', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    const hasHorizontalScroll = (loc) => loc.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+    const preview = page.locator('.editor-preview');
+
+    await page.goto('./posts/2025/ml-basics-2/');
+    await expect(page.locator('.editor-source')).toBeHidden();
+    const equations = await preview.locator('.katex-display').all();
+    expect(await Promise.all(equations.map(hasHorizontalScroll))).toContain(true);
+    expect(await hasHorizontalScroll(preview)).toBe(false);
+
+    await page.goto('./posts/2026/matplotlib1/');
+    const code = await page.locator('.nb-code pre').all();
+    expect(await Promise.all(code.map(hasHorizontalScroll))).toContain(true);
+    expect(await hasHorizontalScroll(page.locator('.nb-scroll'))).toBe(false);
+
+    await page.setViewportSize({ width: 767, height: 640 });
+    await page.goto('./cv/');
+    await expect(page.locator('.editor-source')).toBeHidden();
+    expect(await hasHorizontalScroll(preview)).toBe(false);
+  });
+
+  test('the mobile PDF viewer opens and closes its page list', async ({ page }) => {
+    await page.goto('./cv/');
+    await page.locator('.doc-pdf').tap();
+    const viewer = page.locator('.window.app-pdf');
+    await expect(viewer.locator('.pv-slot canvas').first()).toBeVisible();
+    const toggle = viewer.getByRole('button', { name: '쪽 목록' });
+    const thumbnails = viewer.locator('.pv-thumbs');
+    await expect(thumbnails).toBeHidden();
+    await toggle.tap();
+    await expect(thumbnails).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await toggle.tap();
+    await expect(thumbnails).toBeHidden();
+  });
 });
 
 test.describe('dock with many windows', () => {
@@ -227,7 +269,7 @@ test.describe('site plumbing', () => {
     await expect(page.locator('.window.app-files .window-title')).toHaveText('twinkle');
   });
 
-  test('folders show their README and emblem; cv.pdf is built and opens', async ({ page }) => {
+  test('folders show their README and emblem; cv.pdf opens and downloads', async ({ page }) => {
     await page.goto('./posts/');
     await expect(page.locator('.files-readme')).toContainText('긴 글');
     await page.goto('./');
@@ -240,7 +282,14 @@ test.describe('site plumbing', () => {
 
     await page.goto('./cv/');
     await page.locator('.doc-pdf').first().click();
-    await expect(page.locator('.window.app-pdf .pv-slot canvas').first()).toBeVisible();
+    const viewer = page.locator('.window.app-pdf');
+    await expect(viewer.locator('.pv-slot canvas').first()).toBeVisible();
+    const [download] = await Promise.all([
+      page.waitForEvent('download', { timeout: 5000 }),
+      viewer.getByRole('link', { name: '내려받기' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('cv.pdf');
+    expect(await download.failure()).toBeNull();
   });
 
   test('unknown paths show the 404 window on the desktop', async ({ page }) => {

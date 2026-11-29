@@ -73,6 +73,12 @@ test('code attachments open in the text viewer with highlighting', async ({ page
   const tv = page.locator('.window.app-text');
   await expect(tv.locator('.tv-code .hljs-keyword').first()).toBeVisible();
   await expect(tv.locator('.editor-status')).toContainText('Python');
+  const [download] = await Promise.all([
+    page.waitForEvent('download', { timeout: 5000 }),
+    tv.getByRole('link', { name: '내려받기' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('make_graph.py');
+  expect(await download.failure()).toBeNull();
 });
 
 test.describe('terminal', () => {

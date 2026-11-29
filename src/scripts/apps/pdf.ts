@@ -1,5 +1,6 @@
 // PDF 앱 (Okular 느낌): 왼쪽 쪽 썸네일, 가운데 연속 스크롤, 폭 맞춤·확대·축소, 쪽 번호 이동.
 // pdf.js는 PDF를 처음 열 때만 불러온다.
+import { isNarrow } from "../bus";
 import { h, humanSize, icon, toolButton } from "../ui";
 import type { AppContext } from "./image";
 
@@ -21,8 +22,9 @@ export async function mountPdfViewer(ctx: AppContext, file: { path: string; url:
   const pageTotal = h("span", { class: "pv-total" }, "/ –");
   const zoomLabel = h("span", { class: "iv-zoom" }, "폭 맞춤");
   const dl = h("a", { class: "tool-btn", href: file.url, download: name, title: "내려받기", "aria-label": "내려받기" }, icon("download", 15));
+  const sidebar = toolButton("panel-left", "쪽 목록", "sidebar");
   const bar = h("div", { class: "app-toolbar" },
-    toolButton("panel-left", "쪽 목록", "sidebar"),
+    sidebar,
     h("span", { class: "tool-sep" }),
     pageInput, pageTotal,
     h("span", { class: "tool-sep" }),
@@ -34,6 +36,12 @@ export async function mountPdfViewer(ctx: AppContext, file: { path: string; url:
   const pages = h("div", { class: "pv-pages", tabindex: "0", "aria-label": name });
   const status = h("footer", { class: "editor-status" }, h("span", {}, "PDF"), h("span", {}, humanSize(file.size)));
   const root = h("div", { class: "pv" }, bar, h("div", { class: "pv-main" }, thumbs, pages), status);
+  const showThumbnails = (show: boolean) => {
+    thumbs.hidden = !show;
+    sidebar.setAttribute("aria-expanded", String(show));
+  };
+  showThumbnails(!isNarrow());
+  sidebar.addEventListener("click", () => showThumbnails(thumbs.hasAttribute("hidden")));
   ctx.body.replaceChildren(root);
   pages.append(h("p", { class: "pv-loading" }, "PDF 여는 중…"));
 
@@ -129,7 +137,6 @@ export async function mountPdfViewer(ctx: AppContext, file: { path: string; url:
 
   bar.addEventListener("click", (e) => {
     const act = (e.target as HTMLElement).closest<HTMLElement>("[data-act]")?.dataset.act;
-    if (act === "sidebar") root.classList.toggle("is-thumbs-hidden");
     if (act === "in") rezoom(Math.min(5, effective() * 1.2));
     if (act === "out") rezoom(Math.max(0.2, effective() / 1.2));
     if (act === "fit") rezoom(0);

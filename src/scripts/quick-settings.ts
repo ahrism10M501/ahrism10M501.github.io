@@ -1,7 +1,7 @@
 // 빠른 설정 (상단바 오른쪽): 테마·강조색·배경화면·글자 크기, 자주 쓰는 켜기/끄기, 전원 메뉴.
 import { openPath } from "./bus";
 import { bindPopover } from "./popover";
-import { getSettings, setSettings } from "./settings";
+import { getSettings, reducedMotion, setSettings } from "./settings";
 import { accentSwatches, pillToggle, segmented, TEXT_SIZES, THEME_OPTIONS, WALLPAPERS } from "./settings-controls";
 import { lock, logout, restart } from "./session";
 import { visits } from "./stats";
@@ -22,7 +22,7 @@ export function initQuickSettings() {
   });
   const motionPill = pillToggle({
     label: "움직임 줄이기", iconOn: "accessibility",
-    get: () => getSettings().motion === "reduced", set: (on) => setSettings({ motion: on ? "reduced" : "system" }),
+    get: reducedMotion, set: (on) => setSettings({ motion: on ? "reduced" : "full" }),
   });
   const dndPill = pillToggle({
     label: "방해 금지", iconOn: "bell-off", iconOff: "bell",

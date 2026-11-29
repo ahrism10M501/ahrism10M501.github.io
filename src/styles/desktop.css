@@ -81,6 +81,7 @@ a { color: inherit; }
   box-shadow: 0 0 8px var(--accent);
 }
 .topbar-clock { position: relative; justify-self: center; font-weight: 500; font-variant-numeric: tabular-nums; }
+#clock { white-space: nowrap; }
 .topbar-badge {
   position: absolute;
   top: 4px;
@@ -428,11 +429,15 @@ body.explorer-closed .explorer { display: none; }
   }
   .explorer-resize { display: none; }
   .tree-row { height: 32px; }
+  .clock-date { display: none; }
   .topbar-status svg:not(:last-child) { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; animation: none !important; }
+  :root:not([data-motion]) *, :root:not([data-motion]) *::before, :root:not([data-motion]) *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 /* 분야 폴더 아이콘 색 · 바로가기 표시 */

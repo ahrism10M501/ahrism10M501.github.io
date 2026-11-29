@@ -56,6 +56,51 @@ test('quick settings: theme, accent, wallpaper and text size apply and persist',
   await expect(html).toHaveAttribute('data-motion', 'reduced');
 });
 
+test('the clock fits in a narrow top bar and still opens the calendar', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('./');
+  const clock = page.locator('#clock');
+  await expect(clock).toHaveText(/^\s*\d{2}:\d{2}\s*$/, { useInnerText: true });
+  await expect(clock.locator('.clock-date')).toBeHidden();
+  const button = page.locator('#clock-btn');
+  const bounds = await button.boundingBox();
+  const text = await clock.boundingBox();
+  expect(text.y).toBeGreaterThanOrEqual(bounds.y);
+  expect(text.y + text.height).toBeLessThanOrEqual(bounds.y + bounds.height);
+  await button.click();
+  await expect(page.locator('#clock-menu')).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(clock.locator('.clock-date')).toBeVisible();
+});
+
+test('quick settings can resume the stars when the device reduces motion', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
+  const canvas = page.locator('#wallpaper');
+  const snapshot = () => canvas.evaluate((el) => el.toDataURL());
+  const empty = await canvas.evaluate((el) => {
+    const blank = document.createElement('canvas');
+    blank.width = el.width;
+    blank.height = el.height;
+    return blank.toDataURL();
+  });
+  await expect.poll(snapshot).not.toBe(empty);
+
+  await page.locator('#qs-btn').click();
+  const motion = page.getByRole('button', { name: '움직임 줄이기' });
+  await expect(motion).toHaveAttribute('aria-pressed', 'true');
+  await motion.click();
+  await expect(motion).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'full');
+  await expect.poll(snapshot).not.toBe(empty);
+  const frame = await snapshot();
+  await expect.poll(snapshot).not.toBe(frame);
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'full');
+});
+
 test('clock menu: new posts since the last visit become notifications', async ({ page }) => {
   await fresh(page);
   // 첫 방문: 환영 배너, 알림 없음

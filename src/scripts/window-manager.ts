@@ -117,9 +117,10 @@ export function initWindowManager() {
   // ── 위치 적용 ──
   function apply(win: Win) {
     const { el, rect, snap } = win;
-    el.classList.toggle("is-maximized", snap === "max" || isNarrow());
-    el.classList.toggle("is-snap-left", snap === "left");
-    el.classList.toggle("is-snap-right", snap === "right");
+    const narrow = isNarrow();
+    el.classList.toggle("is-maximized", snap === "max" || narrow);
+    el.classList.toggle("is-snap-left", !narrow && snap === "left");
+    el.classList.toggle("is-snap-right", !narrow && snap === "right");
     el.style.left = `${rect.x}px`;
     el.style.top = `${rect.y}px`;
     el.style.width = `${rect.w}px`;
@@ -545,6 +546,7 @@ export function initWindowManager() {
     el.addEventListener("click", (e) => {
       const target = e.target as HTMLElement;
       const a = target.closest<HTMLAnchorElement>("a[href]");
+      if (a?.hasAttribute("download")) return;
       const filesBtn = target.closest<HTMLButtonElement>("button[data-files]");
 
       const pic = target.closest<HTMLImageElement>(".editor-preview img[src^='/images/']");

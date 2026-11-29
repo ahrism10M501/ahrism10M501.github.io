@@ -277,6 +277,8 @@ a.crumb:hover { background: var(--hover); color: var(--text-strong); }
   line-height: 1.6;
 }
 .prose table { border-collapse: collapse; display: block; overflow-x: auto; }
+.prose .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: 0.2em; }
+.prose .katex-display > .katex { width: max-content; min-width: 100%; }
 .prose th, .prose td { padding: 6px 12px; border: 1px solid var(--border-2); }
 .prose th { background: var(--surface-2); color: var(--text-strong); }
 /* 글 안의 YouTube 등 외부 영상 (16:9) */
@@ -290,7 +292,6 @@ a.crumb:hover { background: var(--hover); color: var(--text-strong); }
 .doc-cv .prose h3 + p em { font-style: normal; }
 .doc-cv .prose table { display: table; width: 100%; }
 .doc-cv .prose td:first-child { white-space: nowrap; }
-@media (max-width: 640px) { .doc-cv .prose table { display: block; } }
 .prose hr { border: 0; border-top: 1px solid var(--border-2); margin: 2em 0; }
 
 /* ── 좁은 화면: 창은 항상 꽉 차게, 크기 조절 없음 ──────────── */
@@ -300,6 +301,7 @@ a.crumb:hover { background: var(--hover); color: var(--text-strong); }
   .window-edge { display: none; }
   .doc { padding: 24px 18px 60px; }
   .doc-head h1 { font-size: 24px; }
+  .doc-cv .prose table { display: block; }
   .files-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
 }
 
