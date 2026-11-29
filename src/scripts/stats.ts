@@ -44,7 +44,8 @@ export async function visits(path: string, start?: "week" | "month" | "year"): P
   const key = `${path}|${start ?? ""}`;
   const cache = readCache();
   if (cache[key] && Date.now() - cache[key].at < TTL) return cache[key].v;
-  const url = `${BASE}/counter/${path === "TOTAL" ? "TOTAL" : encodeURIComponent(path)}.json${start ? `?start=${start}` : ""}`;
+  // 전체도 시작일을 붙여서 묻는다: 날짜 없는 주소는 GoatCounter 캐시에 오래된 값이 남을 수 있다
+  const url = `${BASE}/counter/${path === "TOTAL" ? "TOTAL" : encodeURIComponent(path)}.json?start=${start ?? SITE.goatcounterSince}`;
   let v: number | null = null;
   try {
     const r = await fetch(url, { signal: AbortSignal.timeout(4000) });
