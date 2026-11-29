@@ -41,6 +41,10 @@ Experienced in simulation-based robot learning with Isaac Sim and Isaac Lab, fro
 - Directed the **2026 School of Electronic Engineering Year-End Showcase** (Nov. 24–25, 2026), hosted by EoN: 22 posters from 10 laboratories and clubs, live robot demonstrations (Unitree Go2, SO-ARM101), and an [online exhibition](https://kyonggi-eon.github.io/news/2026/ee-exhibition-posters/).
 - Organized technical seminars (layout design, idea contest), a cleanroom process practicum, and industry visits (SEMICON Korea 2026, AI Summit Seoul 2026).
 
+## Military Service
+
+### Bridge Construction Specialist, Republic of Korea Army <span class="when">2023.03 – 2024.09</span>
+
 ## Projects
 
 ### XR Teleoperation of a Doosan A0912 Arm, Capstone Design <span class="when">2026</span>
