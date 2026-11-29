@@ -6,8 +6,11 @@ test.use({ viewport: { width: 1440, height: 900 } });
 test.beforeEach(async ({ page }) => {
   await page.route(/gc\.zgo\.at/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'window.goatcounter=window.goatcounter||{};window.goatcounter.count=function(v){(window.__gc=window.__gc||[]).push(v)};' }));
   await page.route(/goatcounter\.com\/counter\//, (r) => {
-    const week = r.request().url().includes('start=week');
-    r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ count: week ? '56' : '1,234' }) });
+    const url = r.request().url();
+    const week = url.includes('start=week');
+    // 실제 GoatCounter 처럼: 날짜 없는 주소는 오래된 캐시(0)를 준다
+    const count = !url.includes('start=') ? '0' : week ? '56' : '1,234';
+    r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ count }) });
   });
 });
 
