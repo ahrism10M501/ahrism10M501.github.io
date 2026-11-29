@@ -16,7 +16,6 @@ type Cmd = (ctx: Ctx) => Promise<Result> | Result;
 const HOST = "desktop";
 const USER = "ahrism";
 const HISTORY_KEY = "ahrism:term:history";
-const OBSERVATION_PATH = "~/twinkle/observation.log";
 const BLACK_HOLE_MANUAL: [string, string, string[]] = [
   "blackhole [--time 초] [--binary] [--reverse] | blackhole --stop",
   "바탕화면에 블랙홀을 생성합니다 (기본 연출 약 25초)",
@@ -521,15 +520,15 @@ export function mountTerminal(body: HTMLElement, onExit: () => void): TerminalHa
       ];
       const rows = Math.max(logo.length, info.length);
       const res: Out[] = [];
-      const observation = fs.get(OBSERVATION_PATH);
+      const twinkle = fs.get("~/twinkle");
       for (let i = 0; i < rows; i++) {
         const l = logo[i] ?? " ".repeat(13);
         const [k, v] = info[i] ?? ["", ""];
         res.push(line(`${l}  ${k ? k + ": " : ""}${v}`, `<span class="t-logo">${esc(l)}</span>  ${k ? `<span class="t-key">${esc(k)}</span>: ` : i === 0 ? "" : ""}${i === 0 ? `<span class="t-user">${esc(v)}</span>` : esc(v)}`));
-        if (k === "Twinkle" && observation) {
+        if (k === "Twinkle" && twinkle?.t === "d") {
           const clue = "관측 로그에 미확인 신호 1건";
           const indent = " ".repeat(15);
-          res.push(line(indent + clue, `${indent}<a class="t-twinkle t-link" data-p="${esc(observation.p)}" href="${esc(observation.u)}">${clue}</a>`));
+          res.push(line(indent + clue, `${indent}<a class="t-dim t-link" data-path="${esc(twinkle.p)}" href="${esc(twinkle.u)}">${clue}</a>`));
         }
       }
       res.push(line("", `<span class="t-logo">${" ".repeat(13)}</span>  ${["#cccccc", "#dc00c9", "#4a62ff", "#a878ff", "#f0d264", "#ff5c5c"].map((c) => `<span class="t-swatch" style="background:${c}"></span>`).join("")}`));

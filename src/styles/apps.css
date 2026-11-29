@@ -274,7 +274,8 @@ a.tool-btn { color: var(--text); }
 .t-grep-file { color: #d16fe0; }
 .t-match { background: none; color: #ff5c8a; font-weight: 700; }
 .t-link { cursor: pointer; }
-.t-link:hover { text-decoration: underline; }
+a.t-link { text-decoration: none; }
+.t-link:hover, .t-link:focus-visible { text-decoration: underline; }
 .t-swatch { display: inline-block; width: 22px; height: 12px; margin-right: 2px; vertical-align: middle; }
 
 /* ── Files 이미지 미리보기 ───────────────────────────── */

@@ -106,6 +106,10 @@ test.describe('terminal', () => {
     expect(await output(page)).not.toContain('blackhole');
     await run(page, 'fastfetch');
     await page.getByRole('link', { name: '관측 로그에 미확인 신호 1건' }).click();
+    const folder = page.locator('.window.app-files');
+    await expect(folder.locator('.window-title')).toHaveText('twinkle');
+    await expect(page.locator('.window.app-text')).toHaveCount(0);
+    await folder.getByRole('link', { name: 'observation.log' }).dblclick();
     const log = page.locator('.window.app-text');
     await expect(log).toContainText('재현 명령  blackhole');
     await log.locator('[data-win="close"]').click();
