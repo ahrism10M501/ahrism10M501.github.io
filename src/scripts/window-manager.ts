@@ -102,7 +102,8 @@ export function initWindowManager() {
   const pathOfUrl = new Map<string, string>();
   document.querySelectorAll<HTMLElement>("#explorer [data-path][data-url]").forEach((el) => {
     urlOfPath.set(el.dataset.path!, el.dataset.url!);
-    pathOfUrl.set(el.dataset.url!, el.dataset.path!);
+    // 바로가기는 실제 파일과 주소가 같다: 주소 → 경로는 실제 파일 쪽으로
+    if (!el.dataset.link) pathOfUrl.set(el.dataset.url!, el.dataset.path!);
   });
 
   const bounds = () => ({ w: layer.clientWidth, h: layer.clientHeight });
@@ -510,7 +511,7 @@ export function initWindowManager() {
     const ctx = appContext(win);
     if (kind === "image") {
       // 같은 폴더의 이미지들을 ←→ 로 넘긴다
-      const siblings = Array.from(document.querySelectorAll<HTMLElement>(`#explorer .is-file[data-kind="image"]`))
+      const siblings = Array.from(document.querySelectorAll<HTMLElement>(`#explorer .is-file[data-kind="image"]:not([data-link])`))
         .filter((li) => dirName(li.dataset.path!) === dirName(req.path))
         .map((li) => ({ path: li.dataset.path!, url: li.dataset.url!, size: Number(li.dataset.size) || undefined }));
       const items = siblings.length ? siblings : [{ path: req.path, url, size }];

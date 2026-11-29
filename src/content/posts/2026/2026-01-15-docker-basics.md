@@ -1,6 +1,6 @@
 ---
 title: "Docker 처음 써 보기 - Node.js 서버를 이미지로 올리기까지"
-category: tech
+category: tools
 tags: [Docker, Node.js, Express, DockerHub]
 summary: "Node.js 컨테이너에서 Express 서버를 만들고, 이미지로 빌드해 Docker Hub에 올리는 과정"
 ---

@@ -23,7 +23,7 @@ export function initOverview(wm: WindowManager) {
   const layer = document.getElementById("windows")!;
   let active = false;
 
-  const input = h("input", { type: "search", class: "ov-input", placeholder: "앱, 파일, 글 내용 검색…", "aria-label": "검색", autocomplete: "off", spellcheck: "false" });
+  const input = h("input", { type: "search", class: "ov-input", placeholder: "앱, 파일, 글 내용 검색… (#태그)", "aria-label": "검색", autocomplete: "off", spellcheck: "false" });
   const results = h("div", { class: "ov-results", role: "listbox", "aria-label": "검색 결과" });
   const hint = h("p", { class: "ov-hint" }, "창을 누르면 그 창으로 · Esc 로 닫기");
   const captions = h("div", { class: "ov-captions", "aria-hidden": "true" });
@@ -110,9 +110,29 @@ export function initOverview(wm: WindowManager) {
     }
     const fs = await loadFs().catch(() => null);
     if (my !== seq) return;
+    // "#딥러닝": 태그 폴더와 그 태그가 붙은 글
+    if (query.startsWith("#") && fs) {
+      const tq = query.slice(1);
+      const tagDirs = fs.children("~/tags").filter((d) => (d.lb ?? "").toLowerCase().includes(tq));
+      for (const d of tagDirs.slice(0, 6)) {
+        const n = fs.children(d.p).length;
+        out.push({ group: "태그", title: `#${d.lb}`, sub: `글 ${n}개`, iconName: "tag", run: () => openPath({ path: d.p, url: d.u, kind: "dir", title: d.lb }) });
+      }
+      const tagged = fs.all.filter((n) => !n.lk && n.tg?.some((g) => g.toLowerCase().includes(tq)));
+      tagged.sort((a, b) => (b.d ?? "").localeCompare(a.d ?? ""));
+      for (const n of tagged.slice(0, 10)) {
+        out.push({
+          group: "글", title: n.ti ?? baseName(n.p), sub: (n.tg ?? []).map((g) => `#${g}`).join(" "), iconName: FILE_ICON[n.k ?? ""] ?? "file",
+          run: () => openPath({ path: n.p, url: n.u, kind: n.k, title: n.ti }),
+        });
+      }
+      render(out);
+      return;
+    }
     const fileHits: FsNode[] = [];
     if (fs) {
       for (const n of fs.all) {
+        if (n.lk) continue; // 바로가기는 실제 파일로 한 번만
         const name = baseName(n.p).toLowerCase();
         if (name.includes(query) || n.ti?.toLowerCase().includes(query)) fileHits.push(n);
       }

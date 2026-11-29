@@ -1,6 +1,8 @@
 ---
 title: "디자인 패턴 2 - 팩토리 메서드(Factory Method)"
-category: study
+category: programming
+folder: "디자인 패턴"
+order: 2
 tags: [디자인 패턴, 생성 패턴, 팩토리 메서드, Python]
 summary: "객체를 직접 만드는 일을 하위 클래스에 맡기는 팩토리 메서드 패턴을 파이썬 abc 모듈로 구현했다"
 ---

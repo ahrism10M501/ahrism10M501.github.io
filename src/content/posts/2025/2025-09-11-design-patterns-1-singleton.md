@@ -1,6 +1,8 @@
 ---
 title: "디자인 패턴 1 - 싱글톤(Singleton)"
-category: study
+category: programming
+folder: "디자인 패턴"
+order: 1
 tags: [디자인 패턴, 생성 패턴, 싱글톤, Python]
 summary: "인스턴스를 하나만 만들도록 보장하는 싱글톤 패턴과 그 단점, 파이썬다운 대안을 정리했습니다"
 ---

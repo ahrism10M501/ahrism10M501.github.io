@@ -1,6 +1,8 @@
 ---
 title: "Python으로 만들어보는 프로젝트 2 - 자동차 판매하기"
-category: study
+category: programming
+folder: "Python 프로젝트"
+order: 2
 tags: [python, 클래스, 상속, 컴포지션, 객체지향]
 summary: "클래스와 상속으로 자동차를 만들고, 컴포지션과 클래스 변수로 자동차 대리점의 판매·통계 기능까지 만들어 봅니다"
 ---

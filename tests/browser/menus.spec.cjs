@@ -16,6 +16,9 @@ test.beforeEach(async ({ page }) => {
 
 async function fresh(page, url = './') {
   await page.goto(url);
+  // 첫 페이지의 시계 메뉴가 fs.json 을 받아 "본 글"을 저장할 때까지 기다린 뒤 지운다.
+  // (안 기다리면 느린 CI 에서 지운 뒤에 다시 저장돼서 첫 방문이 아니게 된다)
+  await page.waitForFunction(() => localStorage.getItem('ahrism:seen') !== null);
   await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   await page.goto(url);
 }
@@ -98,7 +101,7 @@ test('calendar marks days with posts and lists them', async ({ page }) => {
 test('overview: Ctrl+K spreads windows, search opens files and apps', async ({ page }) => {
   await fresh(page, './posts/2026/nn1/');
   await page.locator('#explorer .tree-item[data-path="~/projects"] > .tree-row').click();
-  await page.locator('#explorer .tree-item[data-path$="eon-club.md"] .tree-row').click();
+  await page.locator('#explorer .tree-item:not([data-link])[data-path$="eon-club.md"] .tree-row').click();
   await expect(page.locator('.window')).toHaveCount(2);
 
   await page.keyboard.press('Control+k');

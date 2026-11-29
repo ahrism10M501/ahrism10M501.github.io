@@ -1,6 +1,8 @@
 ---
 title: "Python으로 만들어보는 프로젝트 1 - 계산기 만들기"
-category: study
+category: programming
+folder: "Python 프로젝트"
+order: 1
 tags: [python, 함수, 자료형, 반복문, 예외처리]
 summary: "출력, 자료형, 함수, 조건문, 콜렉션, 반복문, 예외 처리, 일급함수를 익히며 계산기와 학점 계산기를 만들어 봅니다"
 ---

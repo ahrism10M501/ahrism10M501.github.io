@@ -1,6 +1,6 @@
 ---
 title: "LaTeX 수식 문법 정리"
-category: tech
+category: tools
 tags: [LaTeX, 수식, 마크다운, 노션]
 summary: "노션과 마크다운에서 수식을 쓸 때 자주 찾는 LaTeX 문법과 기호를 표로 정리했다"
 ---

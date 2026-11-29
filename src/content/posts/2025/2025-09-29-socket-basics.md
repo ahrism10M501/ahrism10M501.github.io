@@ -1,6 +1,8 @@
 ---
 title: "소켓 통신 기초 - TCP와 UDP의 연결 과정"
-category: study
+category: cs
+folder: "소켓 통신"
+order: 0
 tags: [네트워크, 소켓, TCP, UDP, Python]
 summary: "네트워크 소켓이 무엇인지, TCP와 UDP에서 서버와 클라이언트가 어떻게 연결되는지 정리했다"
 ---

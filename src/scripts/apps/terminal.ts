@@ -29,7 +29,8 @@ const MANUAL: Record<string, [string, string, string[]]> = {
   head: ["head [-n N] [파일...]", "앞부분 N줄 (기본 10)", ["-n N, -N  줄 수"]],
   tail: ["tail [-n N] [파일...]", "끝부분 N줄 (기본 10)", ["-n N, -N  줄 수"]],
   grep: ["grep [옵션] 패턴 [파일/폴더...]", "글 내용에서 찾기 (정규식)", ["-i  대소문자 무시", "-r  폴더 안까지 (경로가 없으면 지금 폴더)", "-n  줄 번호", "-l  파일 이름만", "-c  개수만", "-w  단어 단위", "-v  안 맞는 줄", "-F  정규식 아닌 문자 그대로", "-A N / -B N / -C N  앞뒤 N줄 같이"]],
-  find: ["find [경로] [-name 패턴] [-iname 패턴] [-type f|d] [-maxdepth N]", "이름으로 파일 찾기", ["-name  와일드카드 (예: '*.md')", "-iname  대소문자 무시", "-type  f 파일 / d 폴더", "-maxdepth  깊이 제한"]],
+  find: ["find [경로] [-name 패턴] [-iname 패턴] [-type f|d] [-maxdepth N]", "이름으로 파일 찾기", ["-name  와일드카드 (예: '*.md')", "-iname  대소문자 무시", "-type  f 파일 / d 폴더 / l 바로가기", "-maxdepth  깊이 제한"]],
+  tags: ["tags [-a] [파일...]", "태그 목록과 글 수 (파일을 주면 그 파일의 태그)", ["-a  이름순 (기본: 글 많은 순)"]],
   tree: ["tree [-L N] [-d] [경로]", "폴더 구조를 나무 모양으로", ["-L N  깊이 제한", "-d  폴더만"]],
   wc: ["wc [-lwc] [파일...]", "줄·단어·바이트 수", ["-l  줄", "-w  단어", "-c  바이트"]],
   sort: ["sort [-r] [-n]", "줄 정렬", ["-r  거꾸로", "-n  숫자 기준"]],
@@ -161,8 +162,8 @@ export function mountTerminal(body: HTMLElement, onExit: () => void): TerminalHa
       const n = fs.get(abs);
       if (!n) err.push(`${cmd}: ${f}: 그런 파일이나 폴더가 없습니다`);
       else if (n.t === "d") err.push(`${cmd}: ${f}: 폴더입니다`);
-      else if (texts[abs] === undefined) err.push(`${cmd}: ${f}: 바이너리 파일입니다 — open ${f} 로 여세요`);
-      else res.push({ name: f, text: texts[abs].replace(/\n$/, "") });
+      else if (texts[n.lk ?? abs] === undefined) err.push(`${cmd}: ${f}: 바이너리 파일입니다 — open ${f} 로 여세요`);
+      else res.push({ name: f, text: texts[n.lk ?? abs].replace(/\n$/, "") }); // 바로가기는 따라간다
     }
     return { res, err };
   }
@@ -190,11 +191,11 @@ export function mountTerminal(body: HTMLElement, onExit: () => void): TerminalHa
         if (opts.l) {
           res.push(line(`합계 ${entries.length}`));
           for (const { n, label: l } of entries) {
-            const mode = n.t === "d" ? "drwxr-xr-x" : "-rw-r--r--";
+            const mode = n.t === "d" ? "drwxr-xr-x" : n.lk ? "lrwxrwxrwx" : "-rw-r--r--";
             const size = n.t === "d" ? 4096 : (n.s ?? 0);
             const sz = (opts.h ? humanSize(size) : String(size)).padStart(opts.h ? 5 : 7);
             const date = (n.d ?? "          ").padEnd(10);
-            const title = n.ti && l !== "." && l !== ".." ? `  # ${n.ti}` : "";
+            const title = n.lk ? ` -> ${n.lk}` : n.ti && l !== "." && l !== ".." ? `  # ${n.ti}` : n.lb ? `  # ${n.lb}` : "";
             res.push(line(`${mode} ${USER} ${sz} ${date} ${l}${title}`,
               `<span class="t-dim">${mode} ${USER} ${esc(sz)} ${esc(date)}</span> ${nameHtml(n, l)}${title ? `<span class="t-dim">${esc(title)}</span>` : ""}`));
           }
@@ -277,11 +278,12 @@ export function mountTerminal(body: HTMLElement, onExit: () => void): TerminalHa
         if (n.t === "d") {
           if (!recursive) { err.push(`grep: ${p}: 폴더입니다`); continue; }
           for (const f of fs.all) {
-            if (f.t === "f" && f.p.startsWith(abs + "/") && texts[f.p] !== undefined) {
+            // grep -r 처럼 바로가기는 따라가지 않는다 (같은 글이 여러 번 나오지 않게)
+            if (f.t === "f" && !f.lk && f.p.startsWith(abs + "/") && texts[f.p] !== undefined) {
               targets.push({ label: abs === "~" && p === "." ? rel(f.p) : rel(f.p), text: texts[f.p], node: f });
             }
           }
-        } else if (texts[abs] !== undefined) targets.push({ label: p, text: texts[abs], node: n });
+        } else if (texts[n.lk ?? abs] !== undefined) targets.push({ label: p, text: texts[n.lk ?? abs], node: n });
       }
       const showName = !opts.h && (recursive || targets.length > 1);
       const res: Out[] = [];
@@ -322,7 +324,7 @@ export function mountTerminal(body: HTMLElement, onExit: () => void): TerminalHa
       for (; i < args.length; i++) {
         const a = args[i], v = args[i + 1];
         if (a === "-name" || a === "-iname") { if (v === undefined) return fail(`find: ${a} 에 값이 필요합니다`); name = globToRe(v, a === "-iname" ? "i" : ""); i++; }
-        else if (a === "-type") { if (v !== "f" && v !== "d") return fail("find: -type 은 f 또는 d"); type = v; i++; }
+        else if (a === "-type") { if (v !== "f" && v !== "d" && v !== "l") return fail("find: -type 은 f, d, l(바로가기)"); type = v; i++; }
         else if (a === "-maxdepth") { maxdepth = Number(v); i++; }
         else return fail(`find: 알 수 없는 조건: ${a}`);
       }
@@ -332,7 +334,7 @@ export function mountTerminal(body: HTMLElement, onExit: () => void): TerminalHa
       const visit = (n: FsNode, depth: number) => {
         const shown = start === "." ? "." + n.p.slice(root.length) : start.replace(/\/$/, "") + n.p.slice(root.length);
         const okName = !name || (n.p !== root && name.test(baseName(n.p)));
-        const okType = !type || (type === "d" ? n.t === "d" : n.t === "f");
+        const okType = !type || (type === "d" ? n.t === "d" : type === "l" ? !!n.lk : n.t === "f" && !n.lk);
         if (okName && okType) res.push(line(shown, n.t === "f" ? nameHtml(n, shown) : `<span class="t-dir">${esc(shown)}</span>`));
         if (n.t === "d" && depth < maxdepth) fs.children(n.p).slice().sort((a, b) => a.p.localeCompare(b.p)).forEach((c) => visit(c, depth + 1));
       };
@@ -357,7 +359,8 @@ export function mountTerminal(body: HTMLElement, onExit: () => void): TerminalHa
           const last = i === kids.length - 1;
           const branch = prefix + (last ? "└── " : "├── ");
           k.t === "d" ? dirs++ : files++;
-          res.push(line(branch + baseName(k.p), `<span class="t-dim">${esc(branch)}</span>${nameHtml(k)}`));
+          const arrow = k.lk ? ` -> ${k.lk}` : "";
+          res.push(line(branch + baseName(k.p) + arrow, `<span class="t-dim">${esc(branch)}</span>${nameHtml(k)}${arrow ? `<span class="t-dim">${esc(arrow)}</span>` : ""}`));
           if (k.t === "d" && depth + 1 < depthLimit) walk(k.p, prefix + (last ? "    " : "│   "), depth + 1);
         });
       };
@@ -403,6 +406,30 @@ export function mountTerminal(body: HTMLElement, onExit: () => void): TerminalHa
       return ok(res.map(({ o, n }) => (opts.c ? line(`${String(n).padStart(7)} ${o.text}`) : o)));
     },
 
+    async tags({ args }) {
+      const { opts, rest, bad } = getopt(args, "a", "");
+      if (bad) return fail(`tags: ${bad}`);
+      const fs = await loadFs();
+      // tags 파일이름 → 그 파일의 태그
+      if (rest.length) {
+        const out: Out[] = [];
+        for (const f of rest) {
+          const n = fs.get(resolve(f));
+          const real = n?.lk ? fs.get(n.lk) : n;
+          if (!real || real.t !== "f") return fail(`tags: ${f}: 그런 파일이 없습니다`);
+          out.push(line(`${f}: ${(real.tg ?? []).map((g) => "#" + g).join(" ") || "(태그 없음)"}`));
+        }
+        return ok(out);
+      }
+      const dirs = fs.children("~/tags").map((d) => ({ d, n: fs.children(d.p).length }));
+      dirs.sort((a, b) => (opts.a ? (a.d.lb ?? "").localeCompare(b.d.lb ?? "", "ko") : b.n - a.n || (a.d.lb ?? "").localeCompare(b.d.lb ?? "", "ko")));
+      return ok([
+        ...dirs.map(({ d, n }) => line(`${String(n).padStart(4)}  #${d.lb}`, `<span class="t-num">${String(n).padStart(4)}</span>  ${nameHtml(d, "#" + (d.lb ?? ""))}`)),
+        line(""),
+        line(`태그 ${dirs.length}개 · ls ~/tags/<태그> 로 글 목록, 개요(Ctrl+K)에서 #태그 로도 찾을 수 있어요`, `<span class="t-dim">태그 ${dirs.length}개 · ls ~/tags/&lt;태그&gt; 로 글 목록, 개요(Ctrl+K)에서 #태그 로도 찾을 수 있어요</span>`),
+      ]);
+    },
+
     async open({ args }) {
       if (!args.length) return fail("사용법: open 경로...");
       const fs = await loadFs();
@@ -410,7 +437,7 @@ export function mountTerminal(body: HTMLElement, onExit: () => void): TerminalHa
       for (const a of args) {
         const n = fs.get(resolve(a));
         if (!n) err.push(`open: ${a}: 그런 파일이나 폴더가 없습니다`);
-        else openPath({ path: n.p, url: n.u, kind: n.t === "d" ? "dir" : n.k, title: n.ti });
+        else openPath({ path: n.lk ?? n.p, url: n.u, kind: n.t === "d" ? "dir" : n.k, title: n.ti });
       }
       return { out: [], err };
     },
@@ -436,7 +463,7 @@ export function mountTerminal(body: HTMLElement, onExit: () => void): TerminalHa
     async fastfetch() {
       const fs = await loadFs();
       const count = (prefix: string, kind?: string) =>
-        fs.all.filter((n) => n.t === "f" && n.p.startsWith(prefix) && (!kind || n.k === kind)).length;
+        fs.all.filter((n) => n.t === "f" && !n.lk && n.p.startsWith(prefix) && (!kind || n.k === kind)).length;
       const up = Math.round((Date.now() - started) / 1000);
       const visitors = await Promise.race([visits("TOTAL"), new Promise<null>((r) => setTimeout(() => r(null), 1500))]);
       const logo = [
@@ -669,7 +696,7 @@ export function mountTerminal(body: HTMLElement, onExit: () => void): TerminalHa
     const t = (e.target as HTMLElement).closest<HTMLElement>("[data-p]");
     if (!t) return;
     const n = (await loadFs()).get(t.dataset.p!);
-    if (n) openPath({ path: n.p, url: n.u, kind: n.t === "d" ? "dir" : n.k, title: n.ti });
+    if (n) openPath({ path: n.lk ?? n.p, url: n.u, kind: n.t === "d" ? "dir" : n.k, title: n.ti });
   });
   // 빈 곳을 누르면 입력칸으로 (글자를 고르는 중이면 그대로)
   screen.addEventListener("mouseup", () => {

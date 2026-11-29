@@ -6,8 +6,8 @@ export const GET: APIRoute = async () => {
   const root = await getVfs();
   const nodes = walk(root).map((n) =>
     n.type === "dir"
-      ? { p: n.path, t: "d", u: n.url }
-      : { p: n.path, t: "f", k: n.kind, u: n.url, ti: n.title, s: n.size, d: n.date },
+      ? { p: n.path, t: "d", u: n.url, lb: n.label }
+      : { p: n.path, t: "f", k: n.kind, u: n.url, ti: n.title, s: n.size, d: n.date, tg: n.link ? undefined : n.tags, lk: n.link, o: n.order },
   );
   return new Response(JSON.stringify(nodes), { headers: { "Content-Type": "application/json" } });
 };

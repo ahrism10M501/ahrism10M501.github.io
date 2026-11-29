@@ -1,6 +1,6 @@
 ---
 title: "Arduino 멜로디 반주기"
-category: project
+category: hardware
 tags: [Arduino, 임베디드, 피에조부저, 버튼]
 summary: "버튼으로 네 곡의 멜로디를 바꿔 가며 연주하는 Arduino 반주기를 만들고, delay 때문에 생긴 버튼 반응 문제를 고쳐 보았다"
 ---

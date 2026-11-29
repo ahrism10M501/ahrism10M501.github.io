@@ -1,13 +1,29 @@
-# eon-editor의 글 종류별 분류 목록. 키가 머리말 category/status 값이 된다.
-# eon-editor는 twinkle을 "소식(news)" 칸으로 다룬다 (.eon-editor.json의 newsDir).
+# eon-editor 의 분류 목록. 키가 머리말 category/status 값이 된다.
+# eon-editor 는 twinkle 을 "소식(news)" 칸으로 다룬다 (.eon-editor.json).
 
+# ── 글 분야 ─────────────────────────────────────────────
+# 분야를 늘리려면 여기에 "키: 이름" 한 줄만 추가하면 된다.
+#   → ~/posts 아래에 그 이름의 폴더가 생기고, eon-editor 분류 목록에도 나온다.
+# 순서 = 탐색기에 보이는 순서. 글 머리말에서는 키를 쓴다 (category: robotics).
+# 폴더 안에 폴더(시리즈 등)는 글 머리말 folder: 로 만든다 (README.md "글 분류" 참고).
 post_categories:
-  study: 공부
-  tech: 기술
-  project: 프로젝트
-  review: 리뷰
-  log: 기록
-  essay: 생각
+  ai: AI·머신러닝
+  robotics: 로봇 제어
+  programming: 프로그래밍
+  cs: CS 기초
+  hardware: 하드웨어
+  tools: 도구·기타
+
+# (선택) 분야 폴더 모양. 빠지면 기본 폴더 아이콘·회색.
+#   icon: https://lucide.dev 아이콘 이름
+#   color: magenta | violet | blue | gray | amber | green
+post_category_style:
+  ai: { icon: brain, color: magenta }
+  robotics: { icon: bot, color: green }
+  programming: { icon: code-xml, color: blue }
+  cs: { icon: cpu, color: violet }
+  hardware: { icon: circuit-board, color: amber }
+  tools: { icon: wrench, color: gray }
 
 # twinkle 분류 = 스티키 노트 색
 news_categories:
