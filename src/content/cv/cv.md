@@ -102,12 +102,13 @@ Uses Claude Code, OpenAI Codex, and Google Antigravity daily as core development
 | issue-journal | Agent skill that records multi-repository laboratory work as linked GitHub issues |
 | [eon-editor](https://github.com/ahrism10M501/eon-editor) | Desktop Markdown editor for GitHub Pages sites that relies on local Git credentials instead of stored tokens |
 
-## Certifications
+## Certifications and Test Scores
 
-| Certification | Issuer | Date |
-|---|---|---|
-| Advanced Data Analytics Semi-Professional (ADsP) | Korea Data Agency | 2025.06 |
-| SQL Developer (SQLD) | Korea Data Agency | 2024.12 |
+| Certification / Test | Issuer | Result | Date |
+|---|---|---|---|
+| Advanced Data Analytics Semi-Professional (ADsP) | Korea Data Agency | Certified | 2025.06 |
+| SQL Developer (SQLD) | Korea Data Agency | Certified | 2024.12 |
+| TOEIC | ETS | 715 | 2024.03 |
 
 ## Skills
 
