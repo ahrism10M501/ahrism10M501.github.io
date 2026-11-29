@@ -318,7 +318,7 @@ def showCorr(data):
 showCorr(data) # 상관관계 파악하기
 ```
 
-![상관관계 히트맵](/images/2025-regression-examples-lettuce-corr.png)
+![상관관계 히트맵](/images/2025/regression-examples/corr.png)
 
 `days_var`는 `days`와 상관계수가 1이라 없애도 되겠습니다. `days`만으로 충분히 설명됩니다. `temp_var`도 `temp`와의 상관이 좀 높으니 없애기로 합니다.
 
@@ -359,7 +359,7 @@ def showCxC(data):
 showCxC(data) # 컬럼 대 컬럼으로 어떤 분포인지 확인하기
 ```
 
-![컬럼 쌍별 분포](/images/2025-regression-examples-lettuce-pairs.png)
+![컬럼 쌍별 분포](/images/2025/regression-examples/pairs.png)
 
 ```python
 # 상관관계가 높은 두 컬럼 제거
@@ -379,7 +379,7 @@ norm_data = normalize(data)
 showCxC(norm_data) # 정규화 이후 분포가 바뀌었는지 체크
 ```
 
-![정규화 후 컬럼 쌍별 분포](/images/2025-regression-examples-lettuce-pairs-norm.png)
+![정규화 후 컬럼 쌍별 분포](/images/2025/regression-examples/pairs-norm.png)
 
 정규화 뒤에도 분포 모양은 그대로라 문제없습니다. 처리한 데이터를 저장합니다.
 

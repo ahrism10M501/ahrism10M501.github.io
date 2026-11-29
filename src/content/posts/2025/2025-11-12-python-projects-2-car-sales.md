@@ -54,11 +54,11 @@ def adder(a, b):
 
 이런 특성은 거의 모든 고양이가 가지고 있습니다.
 
-![여러 고양이](/images/2025-python-projects-2-cats.png)
+![여러 고양이](/images/2025/python-projects-2-car-sales/cats.png)
 
 아시다시피 고양이는 생김새나 사는 곳, 크기 같은 특성에 따라 종이 나뉩니다. 어떤 종은 줄무늬가 있고, 어떤 종은 삼색이고, 어떤 종은 아주 작습니다. 그래도 여전히 모든 고양이는 귀엽고, 발이 4개에, 먕~ 하고 울고, 귀가 쫑긋 뾰족하면서도 액체입니다.
 
-![고양이 종 분류](/images/2025-python-projects-2-cat-breeds.png)
+![고양이 종 분류](/images/2025/python-projects-2-car-sales/cat-breeds.png)
 
 - (고양이)는 (고양이 종)의 **대분류**입니다.
 - (고양이 종)은 (고양이)의 **소분류**입니다.
@@ -67,7 +67,7 @@ def adder(a, b):
 
 그림으로 정리해 보면 다음과 같습니다.
 
-![고양이 → 삼색이·치즈냥이 → 각 고양이](/images/2025-python-projects-2-cat-classes.png)
+![고양이 → 삼색이·치즈냥이 → 각 고양이](/images/2025/python-projects-2-car-sales/cat-classes.png)
 
 이처럼 (고양이) → {(삼색냥이), (치즈냥이)} → [얼룩이, 나비, 호박이, 치즈, 귤이]로 분류할 수 있습니다.
 

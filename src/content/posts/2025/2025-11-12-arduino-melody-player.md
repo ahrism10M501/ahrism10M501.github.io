@@ -31,7 +31,7 @@ summary: "버튼으로 네 곡의 멜로디를 바꿔 가며 연주하는 Arduin
 - 피에조 부저: 멜로디 연주 출력부
 - 푸시 버튼 5개: 설계도 왼쪽부터 Stop, Melody1, Melody2, Melody3, Melody4
 
-![회로 구성](/images/2025-arduino-melody-player-circuit.png)
+![회로 구성](/images/2025/arduino-melody-player/circuit.png)
 
 ## 초안 코드
 

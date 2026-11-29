@@ -3,14 +3,14 @@ title: "EoN 동아리 홈페이지"
 summary: "경기대학교 전자공학과 학술 동아리 EoN의 홈페이지. 개발을 모르는 운영진도 Markdown 파일 하나로 글을 올릴 수 있게 만들었습니다."
 repo: Kyonggi-EoN/kyonggi-eon.github.io
 site: https://kyonggi-eon.github.io/
-image: /images/2026-eon-website-home.png
+image: /images/projects/eon-website/home.png
 tags: [Jekyll, GitHub Pages, 웹, 디자인, 동아리]
 status: active
 year: 2026
 featured: true
 ---
 
-![EoN 홈페이지 첫 화면](/images/2026-eon-website-home.png)
+![EoN 홈페이지 첫 화면](/images/projects/eon-website/home.png)
 
 경기대학교 전자공학과 학술 동아리 **EoN**(2005년 창립)의 홈페이지입니다.
 2026년 회장을 맡으면서 동아리 활동을 한곳에 모아 둘 사이트가 필요해 직접 만들었습니다.

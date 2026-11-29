@@ -112,9 +112,10 @@ function subdirPath(root: VDir, segs: string[]): VDir {
 type ImageOwner = { dirs: string[]; label: string };
 
 /**
- * public/images 는 eon-editor 가 `YYYY-슬러그-파일.png` 로 한 폴더에 쌓는다.
- * ~/images 에서는 그 사진을 쓰는 글별 폴더(~/images/2025/simple-alu/)로 묶어 보여 준다.
- * 아무 글도 안 쓰는 사진은 이름 앞부분(`2026-nn2-`)이 같은 사진의 글로 간다. 그래도 없으면 맨 위.
+ * 사진은 글별 폴더에 둔다: public/images/2025/simple-alu/, projects/<id>/, twinkle/YYYY/<slug>/
+ * (eon-editor 의 imagePostFolders 가 이렇게 저장한다). 다른 곳에 있는 사진도
+ * ~/images 에서는 그 사진을 쓰는 글의 폴더에 보인다. 아무 글도 안 쓰는 예전식 평평한 사진은
+ * 이름 앞부분(`2026-nn2-`)이 같은 사진의 글로, 그것도 없으면 실제 위치에 둔다.
  */
 async function imageOwners() {
   const byFile = new Map<string, ImageOwner>();
@@ -131,17 +132,17 @@ async function imageOwners() {
       if (!byFile.has(rel)) byFile.set(rel, owner); // 먼저 쓴 글이 주인 (글 → Twinkle → 프로젝트 → CV)
     }
   };
-  const dated = async (name: "posts" | "notebooks" | "twinkle") => {
+  const dated = async (name: "posts" | "notebooks" | "twinkle", top: string[] = []) => {
     for (const e of await getCollection(name)) {
       if ("draft" in e.data && e.data.draft) continue;
       const year = segments(e.filePath, []).find((s) => /^\d{4}$/.test(s)) ?? String(entryDate(e)?.getFullYear() ?? "");
       const slug = stem(e.filePath).replace(/^\d{4}-\d{2}-\d{2}-/, "") || e.id;
-      scan(e.filePath, { dirs: [year, slug].filter(Boolean), label: e.data.title });
+      scan(e.filePath, { dirs: [...top, year, slug].filter(Boolean), label: e.data.title });
     }
   };
   await dated("posts");
   await dated("notebooks");
-  await dated("twinkle");
+  await dated("twinkle", ["twinkle"]);
   for (const e of await getCollection("projects")) scan(e.filePath, { dirs: ["projects", e.id], label: e.data.title });
   for (const e of await getCollection("cv")) scan(e.filePath, { dirs: ["cv"], label: "CV" });
 

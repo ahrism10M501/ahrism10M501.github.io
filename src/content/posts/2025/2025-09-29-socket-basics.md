@@ -17,7 +17,7 @@ summary: "네트워크 소켓이 무엇인지, TCP와 UDP에서 서버와 클라
 
 ## TCP에서의 서버-클라이언트 통신
 
-![TCP 소켓 통신 흐름](/images/2025-socket-basics-tcp.png)
+![TCP 소켓 통신 흐름](/images/2025/socket-basics/tcp.png)
 
 ### 연결 과정
 
@@ -29,7 +29,7 @@ summary: "네트워크 소켓이 무엇인지, TCP와 UDP에서 서버와 클라
 
 ## UDP에서의 서버-클라이언트 통신
 
-![UDP 소켓 통신 흐름](/images/2025-socket-basics-udp.png)
+![UDP 소켓 통신 흐름](/images/2025/socket-basics/udp.png)
 
 ### 연결 과정
 

@@ -2,14 +2,14 @@
 title: "음성 및 영상 인식을 활용한 실시간 의성어 기반 증강 현실 시스템"
 summary: "소리를 분류해 의성어로 바꾸고, 그 소리를 내는 물체 위치에 움직이는 자막으로 띄우는 시스템. 청각 장애인의 영상 시청을 돕기 위한 4인 팀 프로젝트입니다."
 repo: ahrism10M501/onomatopoeia_captioning
-image: /images/2025-onomatopoeia-run.jpg
+image: /images/projects/onomatopoeia-captioning/run.jpg
 tags: [Python, PyTorch, YOLO, OpenCV, 오디오 분류, 접근성]
 status: done
 year: 2025
 featured: true
 ---
 
-![실행 화면: 전기압력밥솥을 찾아 그 위에 의성어 자막을 띄운 모습](/images/2025-onomatopoeia-run.jpg)
+![실행 화면: 전기압력밥솥을 찾아 그 위에 의성어 자막을 띄운 모습](/images/projects/onomatopoeia-captioning/run.jpg)
 
 코리아IT아카데미 강남역삼점의 '컴퓨터비전AI실전프로젝트' 과정(2024.10~2025.07)에서 자유 프로젝트로 진행했습니다. 조예원, 심현화, 이다민, 정의현 네 명이 함께 했습니다.
 보고서 원문: [음성 및 영상 인식 인공지능 모델을 활용한 실시간 의성어 증강현실 시스템 (PDF, 7쪽)](/files/2025-onomatopoeia/onomatopoeia-ar-report.pdf)
@@ -38,11 +38,11 @@ featured: true
 
 노트북(RTX 3050 4GB)에서 배치 4~8에 가중치 누적(gradient accumulation)을 써서 100에포크씩 학습했습니다.
 
-![소리 모델 ROC 곡선](/images/2025-onomatopoeia-audio-roc.png)
+![소리 모델 ROC 곡선](/images/projects/onomatopoeia-captioning/audio-roc.png)
 
-![소리 모델의 클래스별 F1 점수. 전기압력밥솥만 0](/images/2025-onomatopoeia-audio-f1.png)
+![소리 모델의 클래스별 F1 점수. 전기압력밥솥만 0](/images/projects/onomatopoeia-captioning/audio-f1.png)
 
-![YOLOv8 물체 탐지 모델의 Precision-Recall 곡선](/images/2025-onomatopoeia-video-pr.png)
+![YOLOv8 물체 탐지 모델의 Precision-Recall 곡선](/images/projects/onomatopoeia-captioning/video-pr.png)
 
 ## 실시간 실행
 

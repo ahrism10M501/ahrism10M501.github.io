@@ -51,7 +51,7 @@ pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cu13
 
 ## 1. 가중치와 편향
 
-![심층 신경망의 구조](/images/2025-nn-from-scratch-1-dnn-layers.png)
+![심층 신경망의 구조](/images/2025/nn-from-scratch-1/dnn-layers.png)
 
 2025년 현재, 인공지능을 이루는 심층 신경망은 위 그림처럼 세 부분으로 나뉩니다.
 

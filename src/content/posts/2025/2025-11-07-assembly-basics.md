@@ -52,11 +52,11 @@ CPU를 제어하려면 0과 1의 조합으로 이루어진 디지털 신호가 �
 2. **주소 필드**: 메모리 주소나 레지스터의 위치를 저장한다.
 3. **모드 필드**: 피연산자의 유효 주소를 결정하는 방법을 나타낸다. (아래 주소지정방식 참고)
 
-![명령어 필드 구성 예](/images/2025-assembly-basics-instruction-fields.png)
+![명령어 필드 구성 예](/images/2025/assembly-basics/instruction-fields.png)
 
 주소 필드를 몇 개 두느냐에 따라 0-주소부터 3-주소 명령어까지 형식이 나뉜다.
 
-![명령어 형식: 0-주소 ~ 3-주소 명령어](/images/2025-assembly-basics-address-formats.png)
+![명령어 형식: 0-주소 ~ 3-주소 명령어](/images/2025/assembly-basics/address-formats.png)
 
 ## 명령어 스크립트의 형식
 

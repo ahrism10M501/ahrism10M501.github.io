@@ -64,7 +64,7 @@ tags: [딥러닝, NumPy]
 title: posts 폴더 소개
 icon: book-open                       # 폴더 앞면 아이콘 (https://lucide.dev 이름)
 # label: AI                           # 아이콘 대신 짧은 글자 (4자까지)
-cover: /images/2026-nn1-nn_image.png  # 폴더 틈으로 삐져나오는 대표 사진
+cover: /images/2026/nn1/nn_image.png  # 폴더 틈으로 삐져나오는 대표 사진
 color: magenta                        # magenta | violet | blue | gray | amber | green
 ---
 

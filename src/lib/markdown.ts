@@ -2,6 +2,7 @@
 import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
+import rehypeImages from "./rehype-images.mjs";
 import { codeToHtml } from "shiki";
 
 // 다크 색을 기본으로 박고 라이트 색은 --shiki-light 변수로 (src/styles/theme.css)
@@ -13,7 +14,7 @@ let processor: ReturnType<typeof createMarkdownProcessor> | undefined;
 export async function renderMarkdown(md: string): Promise<string> {
   processor ??= createMarkdownProcessor({
     remarkPlugins: [remarkMath],
-    rehypePlugins: [rehypeKatex],
+    rehypePlugins: [rehypeKatex, rehypeImages],
     shikiConfig: SHIKI_OPTS,
   });
   const { code } = await (await processor).render(md);

@@ -3,14 +3,14 @@ title: "RV LAB 연구실 홈페이지"
 summary: "경기대학교 전자공학부 Robotics and Vision Lab. 홈페이지의 디자인과 첫 화면을 맡았습니다. 객체 검출 화면을 본뜬 히어로가 특징입니다."
 repo: rvlab-univ/rvlab-univ.github.io
 site: https://rvlab-univ.github.io/
-image: /images/2026-rvlab-website-home.png
+image: /images/projects/rvlab-website/home.png
 tags: [Astro, GitHub Pages, 웹, 디자인, 연구실]
 status: active
 year: 2026
 featured: true
 ---
 
-![RV LAB 홈페이지 첫 화면](/images/2026-rvlab-website-home.png)
+![RV LAB 홈페이지 첫 화면](/images/projects/rvlab-website/home.png)
 
 경기대학교 전자공학부 **RV LAB**(Robotics and Vision Lab.)의 홈페이지입니다.
 연구실은 자율주행 인지와 휴머노이드·Physical AI를 연구합니다.

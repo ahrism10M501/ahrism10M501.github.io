@@ -2,7 +2,7 @@
 title: "조용히, 더 크게 — 2026 한이음 드림업"
 summary: "주변의 환경음을 기기 안에서 분류하고 방향을 찾아, 5인치 화면에 의성어로 보여 주는 디스플레이 일체형 청각 보조기기. 팀장을 맡아 소리 인식 모델, 방향 추정, Jetson 배포를 만들었습니다."
 site: https://www.hanium.or.kr/portal/index.do
-image: /images/2026-hanium-device.jpg
+image: /images/projects/hanium-2026/device.jpg
 tags: [한이음드림업, Jetson, 오디오 분류, 음원 방향 추정, 지식 증류, FastAPI, 접근성]
 status: done
 year: 2026
@@ -21,7 +21,7 @@ featured: true
 차 경적, 초인종, 박수처럼 말이 아닌 소리는 주변에서 무슨 일이 일어나는지 알려 주는 신호입니다. 그런데 청각 보조기기는 대부분 말을 글로 바꾸는 자막(STT)에 맞춰져 있어 이런 소리를 전하지 못합니다.
 「조용히, 더 크게」는 **무슨 소리인지, 어느 쪽에서 났는지**를 함께 알아내 "오른쪽에서 딩동!"처럼 화면에 의성어로 띄웁니다.
 
-![디스플레이 일체형 시제품](/images/2026-hanium-device.jpg)
+![디스플레이 일체형 시제품](/images/projects/hanium-2026/device.jpg)
 
 - Jetson Orin Nano, ReSpeaker 4채널 마이크, Logitech C920 카메라, 5인치 터치 LCD를 전용 외함 하나에 넣었습니다.
 - 소리를 받아 분류하고 화면에 띄우기까지 모두 기기 안에서 처리하고, 원본 소리와 영상은 밖으로 내보내지 않습니다.
@@ -29,7 +29,7 @@ featured: true
 
 처음에는 AR 글래스에 띄우려 했지만 구현 범위를 넘어서, 디스플레이 일체형 시제품으로 방향을 바꿨습니다.
 
-![전체 시스템 구성도](/images/2026-hanium-architecture.png)
+![전체 시스템 구성도](/images/projects/hanium-2026/architecture.png)
 
 ## 동작 흐름
 
@@ -40,7 +40,7 @@ featured: true
 
 오디오, 영상, 화면 파트가 서로 다른 형식을 쓰다 통합이 늦어진 뒤로, 파트 사이에 공개 JSON 계약을 정하고 계약 테스트로 묶어 두었습니다.
 
-![화면에 의성어 자막이 뜬 모습](/images/2026-hanium-screen.jpg)
+![화면에 의성어 자막이 뜬 모습](/images/projects/hanium-2026/screen.jpg)
 
 ## 내가 맡은 일
 
@@ -64,7 +64,7 @@ featured: true
 - 해시를 검증한 wheel과 모델 번들로 오프라인 설치 패키지를 만들어, 네트워크 없이 Jetson에 설치하고 개발 PC와 추론 결과가 같은지(차이 0.0) 확인했습니다.
 - 처리가 밀려 PortAudio 입력 overflow가 날 때는 끊긴 구간을 표시하고 추적 상태를 초기화해, 서로 다른 소리가 한 소리로 이어지지 않게 했습니다.
 
-![외함 안의 Jetson과 마이크 배치](/images/2026-hanium-inside.jpg)
+![외함 안의 Jetson과 마이크 배치](/images/projects/hanium-2026/inside.jpg)
 
 ## 결과
 

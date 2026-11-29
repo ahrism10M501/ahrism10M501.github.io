@@ -13,7 +13,7 @@ summary: "4비트 입력으로 16진수를 표시하는 7-Segment Decoder를 기
 
 ## 1. 과제 상세
 
-![16진수 0~F를 표시하는 7-segment 패턴](/images/2025-seven-segment-decoder-hex-digits.png)
+![16진수 0~F를 표시하는 7-segment 패턴](/images/2025/seven-segment-decoder/hex-digits.png)
 
 w, x, y, z 네 개의 입력으로 7-segment display의 a, b, c, d, e, f, g, h 입력을 제어해 위 그림과 같은 16진수를 표시하는 것이 과제다.
 
@@ -21,9 +21,9 @@ w, x, y, z 네 개의 입력으로 7-segment display의 a, b, c, d, e, f, g, h �
 
 ## 2. 진리표 작성과 설계
 
-![각 입력에 대한 출력의 진리표](/images/2025-seven-segment-decoder-truth-table.png)
+![각 입력에 대한 출력의 진리표](/images/2025/seven-segment-decoder/truth-table.png)
 
-![카르노맵 논리 간략화, a와 b의 경우](/images/2025-seven-segment-decoder-kmap-ab.png)
+![카르노맵 논리 간략화, a와 b의 경우](/images/2025/seven-segment-decoder/kmap-ab.png)
 
 주어진 출력을 바탕으로 진리표를 작성하고, 카르노맵으로 논리를 간략화했다.
 
@@ -44,7 +44,7 @@ h &= wx'yz + wxy'z
 \end{aligned}
 $$
 
-![구성된 회로](/images/2025-seven-segment-decoder-circuit.png)
+![구성된 회로](/images/2025/seven-segment-decoder/circuit.png)
 
 시뮬레이터로 회로를 구현해 작동을 확인한 다음, 실제 브레드보드에 구현을 시작했다.
 
@@ -52,7 +52,7 @@ $$
 
 ## 3. IC 핀 번호 매칭
 
-![IC별 입력과 출력 이름을 정리한 표](/images/2025-seven-segment-decoder-pin-table.jpg)
+![IC별 입력과 출력 이름을 정리한 표](/images/2025/seven-segment-decoder/pin-table.jpg)
 
 각 IC마다 어떤 입력이 몇 번째로 들어가는지 적고, 이를 바탕으로 IC의 위치와 입력의 위치를 최적화하려고 했다.
 
@@ -64,7 +64,7 @@ $$
 
 이 표를 바탕으로 구현에 들어갔다.
 
-![브레드보드 배선](/images/2025-seven-segment-decoder-wiring.jpg)
+![브레드보드 배선](/images/2025/seven-segment-decoder/wiring.jpg)
 
 전선은 가능한 한 짧게 하고 정리해서, 보기 좋으면서 디버깅하기도 쉽게 했다. 전선이 위로 길게 포물선을 그리며 연결되면 따라가기 어려울 뿐 아니라, 선이 흔들리면서 브레드보드와 전선 사이가 끊어질 수도 있다. 그래서 시간이 조금 더 걸리더라도 선을 정리하며 진행했다.
 
@@ -84,7 +84,7 @@ $$
 
 첫 번째 구현을 마치고 테스트를 진행했다.
 
-![첫 테스트 결과. 연필이 실제 출력, 파란 글씨가 목표 출력](/images/2025-seven-segment-decoder-first-test.jpg)
+![첫 테스트 결과. 연필이 실제 출력, 파란 글씨가 목표 출력](/images/2025/seven-segment-decoder/first-test.jpg)
 
 원하는 출력과 실제 출력이 다르게 나왔다. 연필로 쓴 부분이 실제 출력이고, 파란 글씨가 목표 출력이다.
 
@@ -103,13 +103,13 @@ $$
 
 ## 6. 구현 완료
 
-![0010: 2](/images/2025-seven-segment-decoder-show-2.png)
+![0010: 2](/images/2025/seven-segment-decoder/show-2.png)
 
-![0111: 7](/images/2025-seven-segment-decoder-show-7.png)
+![0111: 7](/images/2025/seven-segment-decoder/show-7.png)
 
-![1010: A](/images/2025-seven-segment-decoder-show-a.png)
+![1010: A](/images/2025/seven-segment-decoder/show-a.png)
 
-![1101: d.](/images/2025-seven-segment-decoder-show-d.png)
+![1101: d.](/images/2025/seven-segment-decoder/show-d.png)
 
 디버깅이 한 번에 되지 않을 수도 있어서, 문제가 생기면 빨리 손볼 수 있도록 이 부분의 선은 정리하지 않고 연결했다.
 

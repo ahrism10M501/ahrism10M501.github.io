@@ -30,7 +30,7 @@ summary: "간단한 ALU를 논리게이트를 사용하여 직접 만들어 보�
 
 ## 회로 설계
 
-![2390.jpg](/images/2025-simple-alu-2390.jpg)
+![2390.jpg](/images/2025/simple-alu/2390.jpg)
 
 첫 번째 설계 도면은 14개의 IC를 사용하였다.
 
@@ -46,7 +46,7 @@ summary: "간단한 ALU를 논리게이트를 사용하여 직접 만들어 보�
 
 ### 두 번째 회로
 
-![2381.jpg](/images/2025-simple-alu-fc054f31-298c-4cff-a7dd-ef9026444535.png)
+![2381.jpg](/images/2025/simple-alu/fc054f31-298c-4cff-a7dd-ef9026444535.png)
 
 이전과는 달리 Quad 2X1 Mux를 사용하고 이곳의 Strobe 기능을 활용해 마스킹을 하여 총 IC 개수를 10개 까지 줄일 수 있었다
 
@@ -64,9 +64,9 @@ MUX의 Select가 1 이라면 0 0 0 1이 가산기로 들어가 A+1을 만들었�
 
 ## 구현 설계
 
-![2391.jpg](/images/2025-simple-alu-2391.jpg)
+![2391.jpg](/images/2025/simple-alu/2391.jpg)
 
-![2380.jpg](/images/2025-simple-alu-2380.jpg)
+![2380.jpg](/images/2025/simple-alu/2380.jpg)
 
 전체적인 와이어링을 구상하고 그다음 이를 추상화 하여 구체적인 설계도를 작성하였다.
 
@@ -104,21 +104,21 @@ OR(C4, AND(SUM4, OR(SUM3, SUM2)))
 
 로 수정해 AND 하나를 빼오는 것이다
 
-![2440.jpg](/images/2025-simple-alu-2440.jpg)
+![2440.jpg](/images/2025/simple-alu/2440.jpg)
 
 이렇게 10의 자리 디스플레이에 AND[!(S1), C]를 준다면, 10의 자리가 필요 할 때에는 활성화, 필요없을 때에는 항상 0이 나오게 된다.
 
 이는 우리가 원하는 출력과 일치하다.
 
-![2442.jpg](/images/2025-simple-alu-2442.jpg)
+![2442.jpg](/images/2025/simple-alu/2442.jpg)
 
 핀맵도 수정한다.
 
 ## 구현
 
-![2394.jpg](/images/2025-simple-alu-2394.jpg)
+![2394.jpg](/images/2025/simple-alu/2394.jpg)
 
-![2452.jpg](/images/2025-simple-alu-2452.jpg)
+![2452.jpg](/images/2025/simple-alu/2452.jpg)
 
 제대로 나오는 LED가 없어서 그나마 잘 나오는 것을 고르는데 시간이 걸렸다.
 그럼에도 불구하고 10의 자리를 표현하는 LED의 b 출력부가 나오지 않는다.
@@ -129,47 +129,47 @@ OR(C4, AND(SUM4, OR(SUM3, SUM2)))
 
 ## 시연
 
-![2453.jpg](/images/2025-simple-alu-2453.jpg)
+![2453.jpg](/images/2025/simple-alu/2453.jpg)
 
 init
 
-![KakaoTalk_20251118_094319482_02.jpg](/images/2025-simple-alu-kakaotalk_20251118_094319482_02.jpg)
+![KakaoTalk_20251118_094319482_02.jpg](/images/2025/simple-alu/kakaotalk_20251118_094319482_02.jpg)
 
 9-1
 
-![KakaoTalk_20251118_094319482_05.jpg](/images/2025-simple-alu-kakaotalk_20251118_094319482_05.jpg)
+![KakaoTalk_20251118_094319482_05.jpg](/images/2025/simple-alu/kakaotalk_20251118_094319482_05.jpg)
 
 4+1
 
-![KakaoTalk_20251118_094319482_08.jpg](/images/2025-simple-alu-kakaotalk_20251118_094319482_08.jpg)
+![KakaoTalk_20251118_094319482_08.jpg](/images/2025/simple-alu/kakaotalk_20251118_094319482_08.jpg)
 
 0100 & 1110 = 0100
 
-![KakaoTalk_20251118_094319482.jpg](/images/2025-simple-alu-kakaotalk_20251118_094319482.jpg)
+![KakaoTalk_20251118_094319482.jpg](/images/2025/simple-alu/kakaotalk_20251118_094319482.jpg)
 
 4+1
 
-![KakaoTalk_20251118_094319482_03.jpg](/images/2025-simple-alu-kakaotalk_20251118_094319482_03.jpg)
+![KakaoTalk_20251118_094319482_03.jpg](/images/2025/simple-alu/kakaotalk_20251118_094319482_03.jpg)
 
 9-5
 
-![KakaoTalk_20251118_094319482_06.jpg](/images/2025-simple-alu-kakaotalk_20251118_094319482_06.jpg)
+![KakaoTalk_20251118_094319482_06.jpg](/images/2025/simple-alu/kakaotalk_20251118_094319482_06.jpg)
 
 9+1
 
-![KakaoTalk_20251118_094319482_09.jpg](/images/2025-simple-alu-kakaotalk_20251118_094319482_09.jpg)
+![KakaoTalk_20251118_094319482_09.jpg](/images/2025/simple-alu/kakaotalk_20251118_094319482_09.jpg)
 
 0110 & 1010 = 0010
 
-![KakaoTalk_20251118_094319482_01.jpg](/images/2025-simple-alu-kakaotalk_20251118_094319482_01.jpg)
+![KakaoTalk_20251118_094319482_01.jpg](/images/2025/simple-alu/kakaotalk_20251118_094319482_01.jpg)
 
 9+5
 
-![KakaoTalk_20251118_094319482_04.jpg](/images/2025-simple-alu-kakaotalk_20251118_094319482_04.jpg)
+![KakaoTalk_20251118_094319482_04.jpg](/images/2025/simple-alu/kakaotalk_20251118_094319482_04.jpg)
 
 0+1 
 
-![KakaoTalk_20251118_094319482_07.jpg](/images/2025-simple-alu-kakaotalk_20251118_094319482_07.jpg)
+![KakaoTalk_20251118_094319482_07.jpg](/images/2025/simple-alu/kakaotalk_20251118_094319482_07.jpg)
 
 0100 & 1010 = 0000
 
