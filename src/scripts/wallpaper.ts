@@ -18,13 +18,22 @@ function cssColor(name: string): RGB {
 
 interface P { x: number; y: number; z: number; deg: number; phase: number; glow: number }
 
-export function initWallpaper() {
+// 그래프는 글 수만큼 커지므로 페이지에 넣지 않고 /wallpaper-graph.json 하나를 받아 캐시한다.
+export async function initWallpaper() {
   const canvas = document.getElementById("wallpaper") as HTMLCanvasElement | null;
-  const dataEl = document.getElementById("wallpaper-graph");
-  const ctx = canvas?.getContext("2d");
-  if (!canvas || !dataEl || !ctx) return;
-  const graph = JSON.parse(dataEl.textContent || "{}") as GraphData;
-  if (!graph.nodes?.length) return;
+  if (!canvas) return;
+  let graph: GraphData;
+  try {
+    graph = await (await fetch("/wallpaper-graph.json")).json();
+  } catch {
+    return;
+  }
+  start(canvas, graph);
+}
+
+function start(canvas: HTMLCanvasElement, graph: GraphData) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx || !graph.nodes?.length) return;
 
   const pts = layoutGraph(graph);
   const neighbors = graph.nodes.map(() => new Set<number>());
