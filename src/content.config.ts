@@ -112,10 +112,11 @@ const projects = defineCollection({
 });
 
 const cv = defineCollection({
-  loader: glob({ base: "./src/content/cv", pattern: "cv.md" }),
+  // cv.md = 이력서 본문, links.md = 연락처·프로필 링크 모음
+  loader: glob({ base: "./src/content/cv", pattern: ["cv.md", "links.md"] }),
   schema: z.object({
     title: z.string(),
-    name: z.string(),
+    name: z.string().optional(),
     headline: z.string().optional(),
     links: z.record(z.string(), z.string()).default({}),
   }),

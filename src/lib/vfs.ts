@@ -156,7 +156,7 @@ async function build(): Promise<VDir> {
   }
   for (const e of await getCollection("cv")) {
     insert(root, segments(e.filePath, ["cv", "cv.md"]), {
-      kind: "md", url: "/cv/", title: e.data.title, ref: { collection: "cv", id: e.id },
+      kind: "md", url: e.id === "cv" ? "/cv/" : `/cv/${e.id}/`, title: e.data.title, ref: { collection: "cv", id: e.id },
       size: fileSize(e.filePath),
     });
   }
