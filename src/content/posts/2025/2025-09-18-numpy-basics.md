@@ -1,6 +1,7 @@
 ---
 title: "넘파이 기초 - 배열 만들기와 자료형"
-category: study
+category: programming
+folder: "데이터 다루기"
 tags: [Python, NumPy, 행렬]
 summary: "넘파이로 행렬을 만드는 방법과 ndarray의 자료형 규칙을 정리했습니다"
 ---

@@ -25,9 +25,9 @@ const count = dir.children.length;
         <>
           {i > 0 && <span class="crumb-sep" aria-hidden="true">/</span>}
           {i === crumbs.length - 1 ? (
-            <span class="crumb is-current" aria-current="page">{c.path === "~" ? "홈" : c.name}</span>
+            <span class="crumb is-current" aria-current="page">{c.path === "~" ? "홈" : (c.label ?? c.name)}</span>
           ) : (
-            <a class="crumb" href={c.url} data-path={c.path}>{c.path === "~" ? "홈" : c.name}</a>
+            <a class="crumb" href={c.url} data-path={c.path}>{c.path === "~" ? "홈" : (c.label ?? c.name)}</a>
           )}
         </>
       ))}
@@ -39,8 +39,8 @@ const count = dir.children.length;
   ) : (
     <ul class="files-grid" role="listbox" aria-label={dir.name}>
       {dir.children.map((n) => (
-        <li class="files-item" role="option" aria-selected="false" data-path={n.path} data-kind={n.type === "dir" ? "dir" : n.kind}>
-          <a href={n.url} data-path={n.path} tabindex="0" draggable="false" title={n.type === "file" ? n.title : n.meta.description}>
+        <li class="files-item" role="option" aria-selected="false" data-path={n.type === "file" ? (n.link ?? n.path) : n.path} data-kind={n.type === "dir" ? "dir" : n.kind}>
+          <a href={n.url} data-path={n.type === "file" ? (n.link ?? n.path) : n.path} tabindex="0" draggable="false" title={n.type === "file" ? n.title : n.meta.description}>
             {n.type === "dir" ? (
               <FolderGlyph meta={n.meta} size={52} />
             ) : n.kind === "image" ? (
@@ -48,8 +48,8 @@ const count = dir.children.length;
             ) : (
               <span class={`files-file kind-${n.kind}`}><Icon name={iconFor(n.kind)} size={28} /></span>
             )}
-            <span class="files-name">{n.name}</span>
-            {n.type === "file" && n.title && <span class="files-sub">{n.title}</span>}
+            <span class="files-name">{n.type === "dir" ? (n.label ?? n.name) : n.name}</span>
+            {n.type === "file" && n.title && <span class="files-sub">{n.order !== undefined && <b class="files-order">{n.order}.</b>} {n.title}</span>}
           </a>
         </li>
       ))}

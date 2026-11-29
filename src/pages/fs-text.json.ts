@@ -8,7 +8,7 @@ import { notebookText } from "../lib/notebook";
 export const GET: APIRoute = async () => {
   const out: Record<string, string> = {};
   for (const n of walk(await getVfs())) {
-    if (n.type !== "file") continue;
+    if (n.type !== "file" || n.link) continue; // 바로가기는 실제 파일 경로로 찾는다
     if (n.ref) {
       const e = await getEntry(n.ref.collection, n.ref.id);
       if (!e) continue;

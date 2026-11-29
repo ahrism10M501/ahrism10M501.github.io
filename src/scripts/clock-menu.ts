@@ -17,7 +17,7 @@ const KIND: Record<string, { label: string; icon: string }> = {
 };
 const section = (n: FsNode) => n.p.split("/")[1];
 const isContent = (n: FsNode) =>
-  n.t === "f" && !!KIND[section(n)] && (n.k === "md" || n.k === "ipynb" || n.k === "twinkle");
+  n.t === "f" && !n.lk && !!KIND[section(n)] && (n.k === "md" || n.k === "ipynb" || n.k === "twinkle");
 
 const dayFmt = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", weekday: "short" });
 const monthFmt = new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long" });

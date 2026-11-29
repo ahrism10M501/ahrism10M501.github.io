@@ -1,0 +1,12 @@
+# 태그 표기 통일. 왼쪽 표기로 쓰면 빌드할 때 오른쪽으로 바뀐다 (대소문자는 따로 안 적어도 같은 태그로 본다).
+# 새로 헷갈리는 표기가 생기면 여기에 한 줄 추가.
+aliases:
+  python: Python
+  파이썬: Python
+  numpy: NumPy
+  넘파이: NumPy
+  pytorch: PyTorch
+  pandas: pandas
+  matplotlib: Matplotlib
+  latex: LaTeX
+  docker: Docker

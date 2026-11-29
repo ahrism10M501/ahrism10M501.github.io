@@ -23,6 +23,7 @@ npx astro check       # 타입 검사 (0 errors 유지)
 - Markdown은 unified 처리기(수식 때문). 기본 Sätteri로 바꾸지 말 것.
 - 콘텐츠 폴더 구조는 eon-editor(`.eon-editor.json`)와 맞춰져 있다. 경로를 바꾸면 그쪽 설정도 같이.
 - 예전 주소는 `src/data/legacy.mjs`. 공개된 글의 슬러그를 바꾸면 여기에 추가한다.
+- 글 분류: 파일은 연도 폴더, 분야(`category`, 목록은 `src/data/labels.yml`)·하위 폴더(`folder`)·순서(`order`)·태그는 VFS가 만드는 **바로가기**(`VFile.link`). 바로가기는 페이지·본문을 따로 갖지 않고 실제 파일 경로로 연다. `/fs.json`을 읽는 쪽은 `lk`가 있는 항목을 건너뛰거나 따라가야 중복이 안 생긴다.
 
 ## 색 · 테마
 

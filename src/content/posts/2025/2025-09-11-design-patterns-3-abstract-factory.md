@@ -1,6 +1,8 @@
 ---
 title: "디자인 패턴 3 - 추상 팩토리(Abstract Factory)"
-category: study
+category: programming
+folder: "디자인 패턴"
+order: 3
 tags: [디자인 패턴, 생성 패턴, 추상 팩토리, Python]
 summary: "서로 관련 있는 객체 묶음을 통째로 만드는 추상 팩토리 패턴과, 팩토리 메서드와의 차이를 정리했습니다"
 ---

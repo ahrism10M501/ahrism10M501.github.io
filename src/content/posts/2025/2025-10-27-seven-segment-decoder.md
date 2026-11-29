@@ -1,6 +1,6 @@
 ---
 title: "7-Segment Decoder 만들기"
-category: project
+category: hardware
 tags: [디지털논리, 논리회로, 카르노맵, 7-segment, 브레드보드]
 summary: "4비트 입력으로 16진수를 표시하는 7-Segment Decoder를 기본 논리 게이트로 설계하고 브레드보드에 구현했다"
 ---

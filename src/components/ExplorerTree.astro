@@ -12,18 +12,25 @@ const { nodes, depth } = Astro.props;
       <li role="treeitem" aria-expanded="false" tabindex="-1" class="tree-item is-dir" data-path={n.path} data-url={n.url}>
         <div class="tree-row" style={`--depth:${depth}`}>
           <Icon name="chevron-right" size={14} class="tree-chevron" />
-          <Icon name="folder" size={15} class="tree-icon icon-closed" />
-          <Icon name="folder-open" size={15} class="tree-icon icon-open" />
-          <span class="tree-name">{n.name}</span>
+          {n.meta.icon && n.path !== "~/posts" ? (
+            <Icon name={n.meta.icon} size={15} class={`tree-icon tone-${n.meta.tone}`} />
+          ) : (
+            <>
+              <Icon name="folder" size={15} class="tree-icon icon-closed" />
+              <Icon name="folder-open" size={15} class="tree-icon icon-open" />
+            </>
+          )}
+          <span class="tree-name">{n.label ?? n.name}</span>
         </div>
         <Astro.self nodes={n.children} depth={depth + 1} />
       </li>
     ) : (
-      <li role="treeitem" tabindex="-1" class="tree-item is-file" data-path={n.path} data-kind={n.kind} data-url={n.url} data-id={n.id} data-size={n.size}>
+      <li role="treeitem" tabindex="-1" class="tree-item is-file" data-path={n.path} data-kind={n.kind} data-url={n.url} data-id={n.id} data-size={n.size} data-link={n.link} data-tags={n.link ? undefined : n.tags?.join("\u001f")}>
         <a class="tree-row" href={n.url} tabindex="-1" title={n.title} style={`--depth:${depth}`}>
           <span class="tree-chevron-space" />
           <Icon name={FILE_ICON[n.kind] ?? "file"} size={15} class={`tree-icon kind-${n.kind}`} />
-          <span class="tree-name">{n.name}</span>
+          <span class="tree-name">{n.link && n.title ? n.title : n.name}</span>
+          {n.link && <span class="tree-link" title={`바로가기 → ${n.link}`} aria-label="바로가기">↗</span>}
         </a>
       </li>
     )

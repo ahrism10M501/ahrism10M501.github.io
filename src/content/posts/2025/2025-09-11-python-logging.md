@@ -1,6 +1,6 @@
 ---
 title: "print 대신 logging 쓰기"
-category: study
+category: programming
 tags: [Python, logging]
 summary: "파이썬 기본 모듈 logging의 basicConfig 설정과 로그 레벨을 정리했습니다"
 ---

@@ -1,6 +1,8 @@
 ---
 title: "파이썬 소켓 2 - TCP 서버와 클라이언트"
-category: study
+category: cs
+folder: "소켓 통신"
+order: 2
 tags: [Python, 소켓, 네트워크, TCP]
 summary: "파이썬 socket 모듈로 TCP 서버와 클라이언트를 만들어 같은 컴퓨터 안에서 메시지를 주고받았다"
 ---

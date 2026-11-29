@@ -1,6 +1,6 @@
 ---
 title: "군집화와 K-Means를 NumPy로 구현하기"
-category: study
+category: ai
 tags: [알고리즘, 군집화, K-Means, 머신러닝, Python, NumPy]
 summary: "군집화가 무엇인지, 거리를 어떻게 재는지, 그리고 K-Means를 넘파이 브로드캐스팅으로 구현한 과정을 정리했습니다"
 ---

@@ -40,10 +40,12 @@ test.describe('desktop shell', () => {
     await expect(doc.locator('h1').first()).toContainText('인공신경망1');
     expect(await doc.locator('.katex').count()).toBeGreaterThan(0);
     await expect(page.locator('.dock-windows li')).toHaveCount(2);
-    await expect(page.locator('#explorer .tree-item.is-active')).toHaveAttribute('data-path', /nn1\.md$/);
+    await expect(page.locator('#explorer .tree-item.is-active:not([data-link])')).toHaveAttribute('data-path', /nn1\.md$/);
+    await expect(page.locator('#explorer .tree-item.is-active')).toHaveCount(2); // 실제 파일 + 분야 폴더 바로가기
 
     // 이미 열린 파일을 다시 열면 새 창 대신 그 창이 앞으로
-    await page.locator('#explorer .tree-item[data-path$="nn1.md"] .tree-row').click();
+    await page.locator('#explorer .tree-item[data-path="~/posts/2026"] > .tree-row').click(); // 연도 폴더는 기본으로 접혀 있다
+    await page.locator('#explorer .tree-item:not([data-link])[data-path$="nn1.md"] .tree-row').click();
     await expect(page.locator('.window')).toHaveCount(2);
 
     expect(errors).toEqual([]);
@@ -127,7 +129,7 @@ test.describe('desktop shell', () => {
     await expect(page).toHaveTitle(/ALU/);
 
     await page.locator('#explorer .tree-item[data-path="~/projects"] > .tree-row').click();
-    await page.locator('#explorer .tree-item[data-path$="eon-club.md"] .tree-row').click();
+    await page.locator('#explorer .tree-item:not([data-link])[data-path$="eon-club.md"] .tree-row').click();
     await expect(page).toHaveURL(/\/projects\/eon-club\/$/);
     await page.goBack();
     await expect(page).toHaveURL(/\/posts\/2025\/simple-alu\/$/);

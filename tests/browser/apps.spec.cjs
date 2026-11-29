@@ -69,7 +69,7 @@ test('code attachments open in the text viewer with highlighting', async ({ page
   await page.goto('./');
   await page.locator('#explorer .tree-item[data-path="~/files"] > .tree-row').click();
   await page.locator('#explorer .tree-item[data-path="~/files/2026-nn3"] > .tree-row').click();
-  await page.locator('#explorer .tree-item[data-path$="make_graph.py"] .tree-row').click();
+  await page.locator('#explorer .tree-item:not([data-link])[data-path$="make_graph.py"] .tree-row').click();
   const tv = page.locator('.window.app-text');
   await expect(tv.locator('.tv-code .hljs-keyword').first()).toBeVisible();
   await expect(tv.locator('.editor-status')).toContainText('Python');

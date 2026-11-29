@@ -1,6 +1,8 @@
 ---
 title: "밑바닥부터 신경망 4 - 손실 함수"
-category: study
+category: ai
+folder: "밑바닥부터 신경망"
+order: 4
 tags: [딥러닝, 신경망, numpy, python, 손실함수, 밑바닥부터-신경망]
 summary: "예측과 정답 사이의 거리를 재는 손실 함수 BCE, MSE, RMSE, Cross Entropy를 NumPy로 구현합니다."
 ---

@@ -7,6 +7,10 @@ export interface FsNode {
   ti?: string; // 글 제목
   s?: number; // 크기
   d?: string; // 날짜
+  lb?: string; // 폴더의 보이는 이름 (분야·태그)
+  tg?: string[]; // 태그 (실제 파일에만)
+  lk?: string; // 바로가기면 실제 파일 경로
+  o?: number; // 시리즈 순서
 }
 
 export interface Fs {

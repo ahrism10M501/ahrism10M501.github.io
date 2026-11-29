@@ -43,9 +43,11 @@ export function initExplorer() {
       setExpanded(li, li.getAttribute("aria-expanded") !== "true");
       return;
     }
-    setActive(li.dataset.path!);
+    // 분야·태그 폴더 안의 바로가기는 실제 파일로 연다 (같은 글이면 같은 창)
+    const path = li.dataset.link ?? li.dataset.path!;
+    setActive(path);
     openPath({
-      path: li.dataset.path!,
+      path,
       url: li.dataset.url,
       kind: li.dataset.kind,
       title: li.querySelector("a")?.title || undefined,
@@ -111,11 +113,17 @@ export function initExplorer() {
       return;
     }
     const keep = new Set<HTMLLIElement>();
+    // "#딥러닝" 은 태그로, 그 밖은 파일 이름·제목으로. 바로가기는 건너뛴다 (같은 글이 여러 번 나오지 않게)
+    const tagQuery = q.startsWith("#") ? q.slice(1) : null;
     for (const li of items) {
-      if (!li.classList.contains("is-file")) continue;
+      if (!li.classList.contains("is-file") || li.dataset.link) continue;
       const name = li.querySelector(".tree-name")?.textContent?.toLowerCase() ?? "";
       const title = li.querySelector("a")?.title.toLowerCase() ?? "";
-      if (name.includes(q) || title.includes(q)) {
+      const tags = (li.dataset.tags ?? "").toLowerCase().split("\u001f").filter(Boolean);
+      const hit = tagQuery !== null
+        ? tagQuery === "" ? tags.length > 0 : tags.some((t) => t.includes(tagQuery))
+        : name.includes(q) || title.includes(q);
+      if (hit) {
         li.classList.add("is-match");
         for (let p: HTMLLIElement | undefined = li; p; p = parentItem(p)) keep.add(p);
       }
@@ -183,15 +191,16 @@ export function initExplorer() {
 
   // ── 지금 열린 파일 표시 ──
   function setActive(path: string | null) {
-    for (const li of items) li.classList.toggle("is-active", li.dataset.path === path);
+    // 실제 파일과 분야 폴더 쪽 바로가기만 (태그 폴더까지 다 칠하면 어지럽다)
+    for (const li of items) {
+      const on = !!path && (li.dataset.path === path || (li.dataset.link === path && !li.dataset.path!.startsWith("~/tags/")));
+      li.classList.toggle("is-active", on);
+    }
   }
   window.addEventListener("shell:active-path", (e) => setActive((e as CustomEvent<string | null>).detail));
 }
 
-// 처음 방문: posts와 그 최신 연도, twinkle만 펼친다.
-function defaultExpanded(dirs: HTMLLIElement[]): string[] {
-  const paths = dirs.map((li) => li.dataset.path!);
-  const latest = (base: string) =>
-    paths.filter((p) => new RegExp(`^${base}/\\d{4}$`).test(p)).sort().pop();
-  return ["~/posts", latest("~/posts"), "~/twinkle"].filter((p): p is string => !!p);
+// 처음 방문: posts(분야 폴더가 보이게)와 twinkle만 펼친다.
+function defaultExpanded(_dirs: HTMLLIElement[]): string[] {
+  return ["~/posts", "~/twinkle"];
 }

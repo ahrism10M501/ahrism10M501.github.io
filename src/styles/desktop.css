@@ -431,3 +431,12 @@ body.explorer-closed .explorer { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* 분야 폴더 아이콘 색 · 바로가기 표시 */
+.tree-icon.tone-magenta { color: var(--magenta); }
+.tree-icon.tone-blue { color: var(--blue); }
+.tree-icon.tone-violet { color: #8b5cf6; }
+.tree-icon.tone-amber { color: #e08a00; }
+.tree-icon.tone-green { color: #1f9d62; }
+.tree-icon.tone-gray { color: var(--muted); }
+.tree-link { margin-left: auto; padding-left: 6px; font-size: 11px; color: var(--faint); }

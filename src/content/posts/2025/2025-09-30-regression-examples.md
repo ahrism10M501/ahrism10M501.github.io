@@ -1,6 +1,6 @@
 ---
 title: "회귀 예제 - NumPy, PyTorch로 구현하기"
-category: study
+category: ai
 tags: [머신러닝, 회귀, NumPy, PyTorch, Python]
 summary: "경사하강법 선형 회귀를 NumPy와 PyTorch로 직접 짜 보고, 실제 데이터 전처리와 손글씨 숫자 분류까지 해 봅니다"
 ---

@@ -98,7 +98,7 @@ test('calendar marks days with posts and lists them', async ({ page }) => {
 test('overview: Ctrl+K spreads windows, search opens files and apps', async ({ page }) => {
   await fresh(page, './posts/2026/nn1/');
   await page.locator('#explorer .tree-item[data-path="~/projects"] > .tree-row').click();
-  await page.locator('#explorer .tree-item[data-path$="eon-club.md"] .tree-row').click();
+  await page.locator('#explorer .tree-item:not([data-link])[data-path$="eon-club.md"] .tree-row').click();
   await expect(page.locator('.window')).toHaveCount(2);
 
   await page.keyboard.press('Control+k');

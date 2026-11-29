@@ -2,6 +2,8 @@
 // 문서 미리보기 (Editor 앱의 Preview 쪽). 노트북은 NotebookView가 맡는다.
 import { getEntry, render } from "astro:content";
 import Icon from "./Icon.astro";
+import PostPlace from "./PostPlace.astro";
+import { entryDate } from "../lib/taxonomy";
 import type { VFile } from "../lib/vfs";
 
 interface Props { file: VFile }
@@ -12,7 +14,8 @@ if (!entry) throw new Error(`콘텐츠 없음: ${ref.collection}/${ref.id}`);
 const data = entry.data as Record<string, any>;
 const { Content } = await render(entry as any);
 const dateFmt = new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric" });
-const date = data.date ? dateFmt.format(new Date(data.date)) : undefined;
+const when = entryDate(entry as any);
+const date = when ? dateFmt.format(when) : undefined;
 const STATUS: Record<string, string> = { active: "진행 중", done: "완료", archived: "보관" };
 ---
 <div class={`doc doc-${ref.collection}`}>
@@ -30,14 +33,13 @@ const STATUS: Record<string, string> = { active: "진행 중", done: "완료", a
       </header>
     ) : (
       <header class="doc-head">
+        <PostPlace file={file} part="trail" />
         <h1>{data.title}</h1>
         <p class="doc-meta">
           {date && <span><Icon name="calendar" size={13} />{date}</span>}
           {data.status && <span class="doc-badge">{STATUS[data.status] ?? data.status}</span>}
           {data.year && ref.collection === "projects" && <span>{data.year}</span>}
-          {data.tags?.length > 0 && (
-            <span class="doc-tags"><Icon name="tag" size={13} />{data.tags.join(" · ")}</span>
-          )}
+          <PostPlace file={file} part="tags" tags={data.tags ?? []} />
         </p>
         {data.summary && ref.collection !== "projects" && <p class="doc-summary">{data.summary}</p>}
         {(data.repo || data.org || data.site || Object.keys(data.links ?? {}).length > 0) && (
@@ -53,5 +55,6 @@ const STATUS: Record<string, string> = { active: "진행 중", done: "완료", a
       </header>
     )}
     <Content />
+    <PostPlace file={file} part="series" />
   </article>
 </div>

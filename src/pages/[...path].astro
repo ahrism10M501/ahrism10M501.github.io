@@ -11,7 +11,8 @@ import { iconFor } from "../lib/icons";
 export async function getStaticPaths() {
   const root = await getVfs();
   return walk(root)
-    .filter((n) => n.url && !(n.type === "file" && !n.ref))
+    // 바로가기(link)는 실제 파일과 같은 주소라 페이지를 따로 만들지 않는다
+    .filter((n) => n.url && !(n.type === "file" && (!n.ref || n.link)))
     .map((n) => ({ params: { path: n.url.replace(/^\/|\/$/g, "") }, props: { path: n.path } }));
 }
 
@@ -19,7 +20,7 @@ const root = await getVfs();
 const node = findNode(root, Astro.props.path) as VNode;
 const ancestors: VDir[] = [];
 for (let p = parentPath(node.path); p; p = parentPath(p)) ancestors.unshift(findNode(root, p) as VDir);
-const title = node.type === "dir" ? (node.path === "~" ? "홈" : node.name) : node.name;
+const title = node.type === "dir" ? (node.path === "~" ? "홈" : (node.label ?? node.name)) : node.name;
 const docTitle = node.type === "file" && node.title ? node.title : title;
 ---
 <Desktop title={`${docTitle} — ahrism`}>

@@ -5,6 +5,7 @@ import { z } from "astro/zod";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
+import { normalizeTags } from "./lib/taxonomy";
 
 // "2026/2026-03-24-nn1.md" -> { date: "2026-03-24", id: "2026/nn1" }
 const DATED = /^(?:(\d{4})\/)?(\d{4}-\d{2}-\d{2})-(.+?)\.(?:md|ipynb)$/;
@@ -16,13 +17,16 @@ function dateFromEntry(entry: string): string | undefined {
   return entry.match(DATED)?.[2];
 }
 
-const tags = z.array(z.coerce.string()).default([]);
+// 표기 통일은 src/data/tags.yml
+const tags = z.array(z.coerce.string()).default([]).transform(normalizeTags);
 const optionalDate = z.coerce.date().optional();
 
 const postSchema = z.object({
   title: z.string(),
   date: optionalDate, // 비우면 파일 이름의 날짜
-  category: z.string().optional(),
+  category: z.string().optional(), // 분야 키 (src/data/labels.yml post_categories)
+  folder: z.string().optional(), // 분야 안 하위 폴더. "신경망/밑바닥부터" 처럼 / 로 더 깊게
+  order: z.number().optional(), // 폴더 안 순서 (시리즈 1, 2, 3 …). 없으면 날짜순
   tags,
   summary: z.string().optional(),
   image: z.string().optional(),

@@ -19,7 +19,7 @@
       "useYearSubdir": true,
       "datePrefixFilename": true,
       "categoryField": "category",
-      "defaultCategory": "seminar"
+      "defaultCategory": "ai"
     },
     {
       "id": "news",

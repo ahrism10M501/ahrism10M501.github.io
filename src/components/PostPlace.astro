@@ -1,0 +1,48 @@
+---
+// 글 머리: 분야 › 폴더 경로, 누르면 열리는 태그 / 글 끝: 시리즈 이전·다음
+import Icon from "./Icon.astro";
+import { getVfs, placeOf, tagDirOf, type VFile } from "../lib/vfs";
+
+interface Props { file: VFile; part: "trail" | "tags" | "series"; tags?: string[] }
+const { file, part, tags = [] } = Astro.props;
+const root = await getVfs();
+const place = placeOf(root, file.path);
+const s = place?.series;
+const shortTitle = (f?: VFile) => f?.title ?? f?.name ?? "";
+---
+{part === "trail" && place && (
+  <nav class="doc-trail" aria-label="분류">
+    {place.trail.map((d, i) => (
+      <>
+        {i > 0 && <span class="doc-trail-sep" aria-hidden="true">›</span>}
+        <a href={d.url} data-path={d.path}>{d.label ?? d.name}</a>
+      </>
+    ))}
+    {s && <span class="doc-trail-count">{s.index + 1} / {s.total}</span>}
+  </nav>
+)}
+{part === "tags" && tags.length > 0 && (
+  <span class="doc-tags">
+    <Icon name="tag" size={13} />
+    {tags.map((t) => {
+      const d = tagDirOf(root, t);
+      return d ? <a class="doc-tag" href={d.url} data-path={d.path}>#{t}</a> : <span class="doc-tag">#{t}</span>;
+    })}
+  </span>
+)}
+{part === "series" && s && (s.prev || s.next) && (
+  <nav class="doc-series" aria-label={`${s.dir.label ?? s.dir.name} 시리즈`}>
+    {s.prev ? (
+      <a class="doc-series-link is-prev" href={s.prev.url} data-path={s.prev.link}>
+        <span class="doc-series-dir"><Icon name="chevron-left" size={14} />이전 글</span>
+        <span class="doc-series-title">{shortTitle(s.prev)}</span>
+      </a>
+    ) : <span />}
+    {s.next ? (
+      <a class="doc-series-link is-next" href={s.next.url} data-path={s.next.link}>
+        <span class="doc-series-dir">다음 글<Icon name="chevron-right" size={14} /></span>
+        <span class="doc-series-title">{shortTitle(s.next)}</span>
+      </a>
+    ) : <span />}
+  </nav>
+)}
