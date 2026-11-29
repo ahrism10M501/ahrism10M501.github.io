@@ -75,16 +75,18 @@ export class BlackHole {
   }
 
   advance(elapsed: number) {
-    const end = Math.min(elapsed, 15);
+    const end = Math.min(elapsed, BLACK_HOLE_DURATION);
     while (this.time + STEP <= end) {
       this.time += STEP;
+      const gravity = GRAVITY * (1 - smooth((this.time - 13) / 5));
       for (const star of this.stars) {
         if (star.capturedAt !== undefined) continue;
-        this.kick(star);
+        if (gravity > 0) this.kick(star, gravity);
         star.x += star.vx * STEP;
         star.y += star.vy * STEP;
+        if (gravity <= 0) continue;
         if (Math.hypot(star.x, star.y) <= CAPTURE_RADIUS) star.capturedAt = this.time;
-        else this.kick(star);
+        else this.kick(star, gravity);
       }
     }
   }
@@ -96,15 +98,17 @@ export class BlackHole {
       return smooth(elapsed - 20 - delay);
     }
 
-    const restore = smooth((elapsed - 15) / 10);
+    // Blend against the live sky so both position and velocity match at the two handoffs.
+    const influence = smooth(elapsed / 2.6) * (1 - smooth((elapsed - 13) / (BLACK_HOLE_DURATION - 13)));
     const drift = 1 - smooth(Math.hypot(star.x, star.y) / 0.8);
-    point.x = (cx + (center.x - cx) * drift + star.x * scale) * (1 - restore) + point.x * restore;
-    point.y = (cy + (center.y - cy) * drift + star.y * scale) * (1 - restore) + point.y * restore;
-    return star.capturedAt === undefined ? 1 : 1 - smooth((elapsed - star.capturedAt) / 0.25);
+    point.x += (cx + (center.x - cx) * drift + star.x * scale - point.x) * influence;
+    point.y += (cy + (center.y - cy) * drift + star.y * scale - point.y) * influence;
+    return star.capturedAt === undefined ? 1 : 1 - smooth(elapsed / 2.6) * smooth((elapsed - star.capturedAt) / 0.25);
   }
 
   draw(ctx: CanvasRenderingContext2D, points: Point[], center: Point, size: number, elapsed: number) {
-    if (elapsed >= 18) return;
+    const visibility = 1 - smooth((elapsed - 16) / 2);
+    if (visibility <= 0) return;
 
     ctx.save();
     for (const stream of this.streams) {
@@ -115,18 +119,14 @@ export class BlackHole {
         const azimuth = stream.angle + Math.min(age, stream.lifetime) * 36 / ((radius + stream.radius) / 2) ** 1.5;
         if (progress < 1) {
           const disk = this.disk ??= new PhotonDisk();
-          disk.particle(ctx, center.x, center.y, size, radius, azimuth, 0.65 + 0.42 * smooth(progress));
+          disk.particle(ctx, center.x, center.y, size, radius, azimuth, visibility * (0.65 + 0.42 * smooth(progress)));
         } else {
           const plunge = (age - stream.lifetime) / 0.9;
           if (plunge >= 1) continue;
           const ray = capturedPhoton(plunge, 2.5 + stream.spin * 0.52);
-          const direction = azimuth + ray.bend;
-          const distance = size * ray.radius / Math.sqrt(27);
-          const x = center.x + Math.cos(direction) * distance;
-          const y = center.y - Math.sin(direction) * distance * (0.26 + 0.22 * plunge);
-          ctx.fillStyle = "#ff864c";
-          ctx.globalAlpha = 0.75 * (1 - smooth((plunge - 0.52) / 0.48));
-          ctx.fillRect(x - 0.45, y - 0.45, 0.9, 0.9);
+          // Show only light that can reach the viewer from the plunging region.
+          const disk = this.disk ??= new PhotonDisk();
+          disk.particle(ctx, center.x, center.y, size, ray.radius, azimuth + ray.bend, visibility * 0.9 * (1 - smooth(plunge)));
         }
         continue;
       }
@@ -144,17 +144,17 @@ export class BlackHole {
       const x = center.x + Math.cos(turn) * distance;
       const y = center.y - Math.sin(turn) * distance * yScale;
       ctx.fillStyle = "#ffd99f";
-      ctx.globalAlpha = 0.72 * smooth(p / 0.12);
+      ctx.globalAlpha = visibility * 0.72 * smooth(p / 0.12);
       const dot = 0.65 + 0.55 * p;
       ctx.fillRect(x - dot / 2, y - dot / 2, dot, dot);
     }
     ctx.restore();
   }
 
-  private kick(star: Star) {
+  private kick(star: Star, gravity: number) {
     // Paczyński–Wiita: Φ = −GM/(r − rₛ). Half kick for the leapfrog step.
     const r = Math.hypot(star.x, star.y);
-    const impulse = -GRAVITY * STEP / (2 * r * (r - SCHWARZSCHILD_RADIUS) ** 2);
+    const impulse = -gravity * STEP / (2 * r * (r - SCHWARZSCHILD_RADIUS) ** 2);
     star.vx += star.x * impulse;
     star.vy += star.y * impulse;
   }

@@ -5,6 +5,8 @@ const SIN_I = Math.sin(INCLINATION);
 const COS_I = Math.cos(INCLINATION);
 const RADIAL_BINS = 25;
 const ANGLE_BINS = 56;
+const INNER_RADIUS = 3.2;
+const OUTER_RADIUS = 15;
 
 interface ImagePoint { x: number; y: number; brightness: number; error: number }
 interface RayCell { direct?: ImagePoint; lensed?: ImagePoint }
@@ -24,7 +26,7 @@ function trace(x: number, y: number) {
     if (crossing <= angle) {
       const hit = u + (next - u) * (1 - (angle - crossing) / step);
       const radius = 1 / hit;
-      if (radius >= 5.8 && radius < 15) {
+      if (radius >= INNER_RADIUS && radius < OUTER_RADIUS) {
         const dx = x / impact * Math.sin(crossing);
         const dy = screenY * COS_I * Math.sin(crossing) - SIN_I * Math.cos(crossing);
         return { radius, azimuth: Math.atan2(dy, dx), indirect: order > 0 };
@@ -39,7 +41,7 @@ function trace(x: number, y: number) {
 }
 
 const fraction = (x: number) => x - Math.floor(x);
-const radialCell = (radius: number) => (radius - 5.8) / 9.2 * RADIAL_BINS;
+const radialCell = (radius: number) => (radius - INNER_RADIUS) / (OUTER_RADIUS - INNER_RADIUS) * RADIAL_BINS;
 const angleCell = (azimuth: number) => fraction(azimuth / TAU) * ANGLE_BINS;
 
 export class PhotonDisk {
@@ -58,7 +60,9 @@ export class PhotonDisk {
         const key = hit.indirect ? "lensed" : "direct";
         const error = (fraction(band) - 0.5) ** 2 + (fraction(sector) - 0.5) ** 2;
         if (cell[key] && cell[key].error <= error) continue;
-        const shift = Math.sqrt(1 - 3 / hit.radius) / (1 + x * SIN_I / hit.radius ** 1.5);
+        const shift = hit.radius >= 6
+          ? Math.sqrt(1 - 3 / hit.radius) / (1 + x * SIN_I / hit.radius ** 1.5)
+          : Math.sqrt(1 - 2 / hit.radius) * Math.min(1, (hit.radius - INNER_RADIUS) / 3.2);
         cell[key] = { x, y, brightness: Math.min(1.35, 2.5 * shift ** 4), error };
       }
     }

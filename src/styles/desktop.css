@@ -4,7 +4,10 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body {
-  background: var(--bg);
+  background:
+    radial-gradient(ellipse 70% 60% at 30% 40%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 70% at 75% 70%, color-mix(in srgb, var(--accent-2) 7%, transparent), transparent 70%),
+    var(--bg);
   color: var(--text);
   font: 14px/1.5 var(--font);
   overflow: hidden;
@@ -23,22 +26,17 @@ a { color: inherit; }
   width: 100%;
   height: 100%;
   z-index: 0;
-  background:
-    radial-gradient(ellipse 70% 60% at 30% 40%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
-    radial-gradient(ellipse 60% 70% at 75% 70%, color-mix(in srgb, var(--accent-2) 7%, transparent), transparent 70%),
-    var(--bg);
 }
 /* 그라디언트 배경화면: 그래프 없이 색만 진하게 */
-:root[data-wallpaper="gradient"] .wallpaper {
+:root[data-wallpaper="gradient"] body {
   background:
     radial-gradient(ellipse 80% 70% at 20% 25%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%),
     radial-gradient(ellipse 70% 80% at 85% 80%, color-mix(in srgb, var(--accent-2) 24%, transparent), transparent 70%),
     var(--bg);
 }
-:root[data-wallpaper="solid"] .wallpaper { background: var(--bg); }
+:root[data-wallpaper="solid"] body { background: var(--bg); }
 :root .wallpaper[data-black-hole] {
   z-index: 55;
-  background: transparent;
   pointer-events: none;
 }
 

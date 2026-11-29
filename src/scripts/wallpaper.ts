@@ -99,6 +99,11 @@ function cssColor(name: string): RGB {
   return [Number(m[0]), Number(m[1]), Number(m[2])];
 }
 
+function tintStar(color: RGB, accent: RGB): RGB {
+  const mix = (channel: number, index: number) => Math.round(channel * 0.76 + accent[index] * 0.24);
+  return [mix(color[0], 0), mix(color[1], 1), mix(color[2], 2)];
+}
+
 interface P { x: number; y: number; z: number; deg: number; phase: number; glow: number }
 
 function eccentricAnomaly(mean: number, eccentricity: number) {
@@ -207,6 +212,7 @@ function start(canvas: HTMLCanvasElement, graph: GraphData) {
   let ACCENT = cssColor("--accent");
   let ACCENT2 = cssColor("--accent-2");
   let theme = resolvedTheme();
+  let starPalette = THEME_STARS[theme].map((color) => tintStar(color, ACCENT));
   let w = 0, h = 0, cx = 0, cy = 0, radius = 0, dpr = 1;
   const resize = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -332,8 +338,8 @@ function start(canvas: HTMLCanvasElement, graph: GraphData) {
       const size = spectral === undefined ? (style.dot + Math.sqrt(p.deg) * style.degree) * star.size : style.dot * SPECTRAL_SIZES[spectral];
       const r = size * q.s * pulse * (1 + p.glow * 0.8);
       const col = spectral === undefined
-        ? (style.starlight || n.kind === "project" || n.kind === "tag" ? star.color : n.kind === "twinkle" ? VIOLET : ACCENT)
-        : THEME_STARS[theme][spectral];
+        ? (style.starlight || n.kind === "project" || n.kind === "tag" ? tintStar(star.color, ACCENT) : n.kind === "twinkle" ? VIOLET : ACCENT)
+        : starPalette[spectral];
       const alpha = Math.min(1, (0.28 + 0.2 * breath) * q.s * style.dotAlpha * star.brightness + p.glow * 0.6) * q.opacity;
       if (style.starGlow || p.glow > 0.05) {
         ctx!.shadowColor = `rgba(${col[0]},${col[1]},${col[2]},${style.starGlow ? alpha : p.glow * q.opacity})`;
@@ -378,17 +384,19 @@ function start(canvas: HTMLCanvasElement, graph: GraphData) {
   let raf = 0;
   const start = performance.now();
   const frame = (now: number) => {
+    const skyTime = reduced && !style.alwaysRotate ? lastT : (now - start) / 1000;
     const elapsed = blackHoleStarted === null ? undefined : Math.max(0, (now - blackHoleStarted) / 1000);
     if (elapsed !== undefined && elapsed >= BLACK_HOLE_DURATION) {
       blackHoleStarted = null;
       blackHole = undefined;
-      run();
+      run(false);
+      if (enabled && !still()) draw(skyTime);
       return;
     }
-    draw(reduced && !style.alwaysRotate ? lastT : (now - start) / 1000, elapsed);
+    draw(skyTime, elapsed);
     raf = requestAnimationFrame(frame); // 탭이 숨겨지면 브라우저가 알아서 멈춘다
   };
-  const run = () => {
+  const run = (resizeCanvas = true) => {
     cancelAnimationFrame(raf);
     canvas.toggleAttribute("data-black-hole", blackHoleStarted !== null);
     if (!enabled && blackHoleStarted === null) {
@@ -396,7 +404,8 @@ function start(canvas: HTMLCanvasElement, graph: GraphData) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       return;
     }
-    resize();
+    if (resizeCanvas) resize();
+    else if (still()) draw(lastT);
     if (!still()) raf = requestAnimationFrame(frame);
   };
   onSettings((s) => {
@@ -405,13 +414,14 @@ function start(canvas: HTMLCanvasElement, graph: GraphData) {
     ACCENT = cssColor("--accent");
     ACCENT2 = cssColor("--accent-2");
     theme = resolvedTheme(s);
+    starPalette = THEME_STARS[theme].map((color) => tintStar(color, ACCENT));
     run();
   });
   run();
   return () => {
     blackHoleStarted = performance.now();
     blackHole = undefined;
-    run();
+    run(!enabled || !w);
   };
 }
 
