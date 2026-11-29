@@ -19,6 +19,8 @@ npx astro check       # 타입 검사 (0 errors 유지)
 
 - **모든 폴더·파일은 자기 주소의 정적 페이지**(`src/pages/[...path].astro`)가 있다. 창 관리자는 그 페이지를 받아 `.window`만 떼어 붙인다. JS 없이도 글이 읽혀야 한다.
 - **가상 파일 트리 하나**(`src/lib/vfs.ts`)를 탐색기·Files·데스크톱·터미널(`/fs.json`, `/fs-text.json`)이 같이 쓴다. 새 종류의 파일은 여기부터 추가한다.
+- **글 수에 비례해 커지는 것은 페이지에 넣지 않는다.** 탐색기 트리는 `/explorer-tree/` 조각, 배경 그래프는 `/wallpaper-graph.json`을 한 번 받아 캐시한다. 페이지마다 넣으면 사이트 전체가 글 수의 제곱으로 커진다 (예전 페이지 평균 712KB).
+- 사진은 글별 폴더 `public/images/<연도>/<슬러그>/`, `projects/<id>/`, `twinkle/<연도>/<슬러그>/` (eon-editor `imagePostFolders`가 이렇게 저장). 노트북 그림 출력은 빌드 때 `/nb/<id>/…` 파일로 뺀다.
 - 첨부(이미지·PDF·코드)는 페이지가 없고 브라우저에서 창을 만든다 (`CLIENT_APPS` in window-manager). 이런 창은 주소를 바꾸지 않는다.
 - Markdown은 unified 처리기(수식 때문). 기본 Sätteri로 바꾸지 말 것.
 - 콘텐츠 폴더 구조는 eon-editor(`.eon-editor.json`)와 맞춰져 있다. 경로를 바꾸면 그쪽 설정도 같이.

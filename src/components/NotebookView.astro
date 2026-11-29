@@ -10,7 +10,7 @@ interface Props { file: VFile }
 const { file } = Astro.props;
 const entry = await getEntry("notebooks", file.ref!.id);
 const data = entry!.data as any;
-const cells = await renderNotebook(data.cells);
+const cells = await renderNotebook(data.cells, "python", entry!.id);
 const date = data.date ? new Intl.DateTimeFormat("ko-KR", { dateStyle: "long" }).format(new Date(data.date)) : "";
 const codeCells = cells.filter((c) => c.kind === "code").length;
 ---
