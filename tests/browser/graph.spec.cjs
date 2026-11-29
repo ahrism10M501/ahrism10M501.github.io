@@ -56,7 +56,7 @@ test('mobile starts with a usable list and can switch to graph', async ({ page }
 test('without JavaScript every graph record remains a normal readable link', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto('http://127.0.0.1:8765/pages/graph/');
+  await page.goto('http://127.0.0.1:8765/graph/');
   await expect(page.locator('#graph-records li')).toHaveCount(11);
   await expect(page.locator('#graph-tools')).toBeHidden();
   await page.locator('#graph-records a').first().click();

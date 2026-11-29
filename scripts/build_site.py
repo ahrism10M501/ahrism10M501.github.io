@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 from pipeline import io, scanner
 from scripts import twinkle_update
 
-SITE_URL = "https://ahrism10m501.github.io/pages"
+SITE_URL = "https://ahrism10m501.github.io"
 PAGES = [
     ("pages/home.html", "index.html", "home"),
     ("pages/about.html", "about/index.html", "about"),

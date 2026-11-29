@@ -57,7 +57,7 @@ def test_build_refreshes_metadata_and_all_page_context(tmp_path, monkeypatch):
         assert 'Existing project|Short note|' in html
     post_html = (source / "index.html").read_text()
     assert '|../../|' in post_html
-    assert 'https://ahrism10m501.github.io/pages/posts/with%20space/' in post_html
+    assert 'https://ahrism10m501.github.io/posts/with%20space/' in post_html
     assert '|Notebook &lt;title&gt;|True' in post_html
     mtime = posts_path.stat().st_mtime_ns
     build_site.main()

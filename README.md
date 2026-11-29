@@ -11,7 +11,7 @@ uv run python main.py
 python3 -m http.server 8000
 ```
 
-이 저장소에서 서버를 실행하면 `http://localhost:8000/`에서 확인합니다. 상위 폴더에서 실행하면 `http://localhost:8000/pages/`로 접속합니다.
+이 저장소에서 서버를 실행하면 `http://localhost:8000/`에서 확인합니다.
 
 ## 글 작성
 

@@ -46,7 +46,7 @@ test('search recovers from no results and whitespace', async ({ page }) => {
 test('archive and navigation work without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto('http://127.0.0.1:8765/pages/blog/');
+  await page.goto('http://127.0.0.1:8765/blog/');
   await expect(page.locator('[data-post]')).toHaveCount(7);
   await expect(page.locator('.search')).toBeHidden();
   await page.getByRole('navigation', { name: '주 메뉴' }).getByRole('link', { name: '소개' }).click();
@@ -64,7 +64,7 @@ for (const width of [375, 1280]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
       if (path === './') {
         await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Ahrism/);
-        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://ahrism10m501.github.io/pages/');
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://ahrism10m501.github.io/');
       }
     }
   });
