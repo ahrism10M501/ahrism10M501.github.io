@@ -1,7 +1,6 @@
 ---
 // 오른쪽 파일 탐색기 (Zed project panel 느낌).
 import Icon from "./Icon.astro";
-import ExplorerTree from "./ExplorerTree.astro";
 import type { VDir } from "../lib/vfs";
 
 interface Props { root: VDir }
@@ -26,7 +25,10 @@ const { root } = Astro.props;
           <Icon name="chevron-right" size={14} class="tree-chevron" />
           <span class="tree-name">~</span>
         </div>
-        <ExplorerTree nodes={root.children} depth={1} />
+        <!-- 트리는 /explorer-tree/ 에서 받아 여기에 붙인다 (src/scripts/explorer.ts) -->
+        <ul role="group" class="tree-group" style="--depth:1">
+          <li class="tree-item is-dir"><a class="tree-row" href="/home/" style="--depth:1"><span class="tree-chevron-space"></span><span class="tree-name">홈 폴더 열기</span></a></li>
+        </ul>
       </li>
     </ul>
     <p class="explorer-empty" hidden>일치하는 파일이 없습니다</p>

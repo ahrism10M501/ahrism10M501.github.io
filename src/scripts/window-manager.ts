@@ -3,6 +3,7 @@
 import { isNarrow, reducedMotion, toast, type OpenRequest } from "./bus";
 import { icon, baseName, dirName } from "./ui";
 import { initEditors } from "./apps/editor";
+import { explorerReady } from "./explorer";
 import { mountImageViewer, type AppContext } from "./apps/image";
 import { mountTextViewer } from "./apps/text";
 import { mountPdfViewer } from "./apps/pdf";
@@ -97,13 +98,15 @@ export function initWindowManager() {
   preview.hidden = true;
   layer.append(preview);
 
-  // 경로 ↔ 주소 표: 탐색기 DOM에 이미 다 있다.
+  // 경로 ↔ 주소 표: 탐색기 트리에 다 있다. 트리는 따로 받아 오므로 붙은 뒤에 채운다.
   const urlOfPath = new Map<string, string>();
   const pathOfUrl = new Map<string, string>();
-  document.querySelectorAll<HTMLElement>("#explorer [data-path][data-url]").forEach((el) => {
-    urlOfPath.set(el.dataset.path!, el.dataset.url!);
-    // 바로가기는 실제 파일과 주소가 같다: 주소 → 경로는 실제 파일 쪽으로
-    if (!el.dataset.link) pathOfUrl.set(el.dataset.url!, el.dataset.path!);
+  explorerReady.then(() => {
+    document.querySelectorAll<HTMLElement>("#explorer [data-path][data-url]").forEach((el) => {
+      urlOfPath.set(el.dataset.path!, el.dataset.url!);
+      // 바로가기는 실제 파일과 주소가 같다: 주소 → 경로는 실제 파일 쪽으로
+      if (!el.dataset.link) pathOfUrl.set(el.dataset.url!, el.dataset.path!);
+    });
   });
 
   const bounds = () => ({ w: layer.clientWidth, h: layer.clientHeight });
@@ -433,6 +436,7 @@ export function initWindowManager() {
     if (existing) return focus(existing, mode === "push" ? "push" : "none");
     if (req.path === "app:terminal") return openTerminal();
     if (req.path === "app:settings") return openSettings();
+    await explorerReady;
     const kind = req.kind ?? kindOf(req.path);
     if (kind && CLIENT_APPS[kind]) return openClientApp(req, kind);
 
@@ -678,10 +682,11 @@ export function initWindowManager() {
   // 예전 Twinkle 주소 /twinkle/#2026-04-25-memorycraft → 그 노트를 연다
   const legacyHash = decodeURIComponent(location.hash.slice(1));
   const legacyTarget = location.pathname === "/twinkle/" ? (legacyTwinkleHashes as Record<string, string>)[legacyHash] : undefined;
-  if (legacyTarget && pathOfUrl.has(legacyTarget)) {
+  if (legacyTarget) explorerReady.then(() => {
+    if (!pathOfUrl.has(legacyTarget)) return;
     history.replaceState(history.state, "", "/twinkle/");
     open({ path: pathOfUrl.get(legacyTarget)!, url: legacyTarget });
-  }
+  });
 
   // ── 뒤로/앞으로 ──
   window.addEventListener("popstate", (e) => {

@@ -4,10 +4,38 @@ import { hoverNode, isNarrow, openPath, store } from "./bus";
 const MIN_W = 200;
 const MAX_W = 520;
 
-export function initExplorer() {
+// 트리는 페이지마다 넣지 않고 /explorer-tree/ 조각 하나를 받아 붙인다 (브라우저가 캐시한다).
+// 창 관리자도 이 트리로 경로 ↔ 주소를 찾으므로, 다 붙을 때까지 기다릴 수 있게 약속을 내보낸다.
+let ready: () => void;
+export const explorerReady = new Promise<void>((r) => (ready = r));
+// 트리가 붙기 전에 열린 창(주소로 바로 들어온 글)도 표시할 수 있게 마지막 값을 기억한다
+let activePath: string | null = null;
+window.addEventListener("shell:active-path", (e) => (activePath = (e as CustomEvent<string | null>).detail));
+
+async function mountTree(tree: HTMLElement) {
+  const rootItem = tree.querySelector<HTMLElement>(".is-root")!;
+  try {
+    const res = await fetch("/explorer-tree/");
+    if (!res.ok) throw new Error(String(res.status));
+    const tpl = document.createElement("template");
+    tpl.innerHTML = await res.text();
+    const sprite = tpl.content.querySelector("svg:not(.icon)");
+    const group = tpl.content.querySelector("ul.tree-group");
+    if (sprite) document.body.append(sprite);
+    if (group) rootItem.querySelector(":scope > .tree-group")?.replaceWith(group);
+  } catch {
+    // 못 받으면 "홈 폴더 열기" 링크가 남는다
+  }
+}
+
+export async function initExplorer() {
   const panel = document.getElementById("explorer");
-  if (!panel) return;
+  if (!panel) return ready();
   const tree = panel.querySelector<HTMLElement>('[role="tree"]')!;
+  // 열림·폭은 트리를 기다리지 않고 먼저 (좁은 화면에서 잠깐 보였다 사라지지 않게)
+  document.body.classList.toggle("explorer-closed", isNarrow() ? true : !store.get("explorer:open", true));
+  document.documentElement.style.setProperty("--explorer-w", `${Math.min(MAX_W, Math.max(MIN_W, store.get("explorer:width", 272)))}px`);
+  await mountTree(tree);
   const items = Array.from(tree.querySelectorAll<HTMLLIElement>('[role="treeitem"]'));
   const dirs = items.filter((li) => li.classList.contains("is-dir") && !li.classList.contains("is-root"));
   const search = panel.querySelector<HTMLInputElement>(".explorer-search input")!;
@@ -198,6 +226,8 @@ export function initExplorer() {
     }
   }
   window.addEventListener("shell:active-path", (e) => setActive((e as CustomEvent<string | null>).detail));
+  setActive(activePath);
+  ready();
 }
 
 // 처음 방문: posts(분야 폴더가 보이게)와 twinkle만 펼친다.

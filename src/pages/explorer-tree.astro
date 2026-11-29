@@ -1,0 +1,17 @@
+---
+// 탐색기 트리 조각. 모든 페이지가 같은 것을 쓰므로 한 번만 만들어 두고 브라우저가 받아 캐시한다
+// (src/scripts/explorer.ts). 페이지가 아니라 조각이라 <html> 이 없다.
+import ExplorerTree from "../components/ExplorerTree.astro";
+import { getVfs, walk } from "../lib/vfs";
+import { FILE_ICON } from "../lib/icons";
+import { iconSymbols } from "../lib/lucide";
+
+const root = await getVfs();
+const names = new Set(["chevron-right", "folder", "folder-open"]);
+for (const n of walk(root)) {
+  if (n.type === "dir") { if (n.meta.icon) names.add(n.meta.icon); }
+  else names.add(FILE_ICON[n.kind] ?? "file");
+}
+---
+<Fragment set:html={iconSymbols(names)} />
+<ExplorerTree nodes={root.children} depth={1} />
