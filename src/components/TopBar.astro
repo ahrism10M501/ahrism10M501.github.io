@@ -1,0 +1,26 @@
+---
+import Icon from "./Icon.astro";
+---
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="topbar-btn topbar-brand" type="button" data-action="overview" title="개요 · 검색 (Ctrl+K)" aria-label="개요와 검색 열기">
+      <span class="brand-dot" aria-hidden="true"></span>ahrism
+    </button>
+  </div>
+  <button class="topbar-btn topbar-clock" id="clock-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="clock-menu" title="알림 · 달력">
+    <time id="clock"></time>
+    <span class="topbar-badge" id="clock-badge" hidden aria-label="새 알림"></span>
+  </button>
+  <div class="topbar-right">
+    <button class="topbar-btn" type="button" data-action="toggle-explorer" title="파일 탐색기 (Ctrl+Shift+E)" aria-label="파일 탐색기 열고 닫기" aria-controls="explorer">
+      <Icon name="panel-right-open" size={15} />
+    </button>
+    <button class="topbar-btn topbar-status" id="qs-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="quick-settings" title="빠른 설정" aria-label="빠른 설정">
+      <Icon name="wifi" size={14} />
+      <Icon name="volume-2" size={14} />
+      <Icon name="power" size={14} />
+    </button>
+  </div>
+</header>
+<div class="popover popover-clock" id="clock-menu" role="dialog" aria-label="알림과 달력" hidden></div>
+<div class="popover popover-qs" id="quick-settings" role="dialog" aria-label="빠른 설정" hidden></div>

@@ -1,0 +1,40 @@
+---
+// 창 한 개. 주소로 바로 들어오면 서버가 이 창을 펼친(최대화) 상태로 그려 두고,
+// 데스크톱 안에서 열 때는 창 관리자가 그 페이지를 받아 와 .window 만 떼어 붙인다.
+import Icon from "./Icon.astro";
+
+interface Props {
+  path: string;
+  url: string;
+  title: string; // 제목줄 (파일 이름)
+  docTitle: string; // 브라우저 탭 제목 (글 제목)
+  kind: string; // dir | md | ipynb | twinkle ...
+  icon: string;
+  app: "files" | "editor" | "notebook" | "image" | "pdf" | "text" | "terminal";
+}
+const { path, url, title, docTitle, kind, icon, app } = Astro.props;
+---
+<section
+  class={`window is-maximized app-${app}`}
+  role="dialog"
+  aria-labelledby="window-title"
+  tabindex="-1"
+  data-path={path}
+  data-url={url}
+  data-kind={kind}
+  data-doc-title={docTitle}
+  data-app={app}
+>
+  <header class="window-titlebar">
+    <span class="window-icon"><Icon name={icon} size={15} /></span>
+    <h2 class="window-title" id="window-title">{title}</h2>
+    <div class="window-controls">
+      <button type="button" data-win="minimize" aria-label="최소화" title="최소화"><Icon name="minus" size={14} /></button>
+      <button type="button" data-win="maximize" aria-label="최대화" title="최대화"><Icon name="square" size={12} /></button>
+      <button type="button" data-win="close" aria-label="닫기" title="닫기"><Icon name="x" size={15} /></button>
+    </div>
+  </header>
+  <div class="window-body">
+    <slot />
+  </div>
+</section>

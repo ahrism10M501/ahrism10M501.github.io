@@ -1,0 +1,11 @@
+---
+title: "음성 및 영상 인식을 활용한 실시간 의성어 기반 증강 현실 시스템"
+summary: "소리의 특징과 위치 정보를 결합한 맞춤형 의성어 렌더링으로 청각 장애인에게 풍부한 시각적 청각 경험을 제공하는 혁신적 자막 플랫폼."
+repo: ahrism10M501/onomatopoeia_captioning
+tags: [Python, PyTorch, YOLO, DL]
+status: done
+year: 2025
+featured: true
+---
+
+소리의 특징과 위치 정보를 결합한 맞춤형 의성어 렌더링으로 청각 장애인에게 풍부한 시각적 청각 경험을 제공하는 혁신적 자막 플랫폼.

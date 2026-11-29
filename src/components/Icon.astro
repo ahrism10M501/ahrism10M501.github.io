@@ -1,0 +1,13 @@
+---
+// Lucide(ISC) 아이콘을 빌드 때 SVG로 박아 넣는다.
+import { lucideSvg } from "../lib/lucide";
+
+interface Props { name: string; size?: number; class?: string; label?: string }
+const { name, size = 16, class: cls = "", label } = Astro.props;
+const svg = lucideSvg(name)
+  .replace(/width="24"/, `width="${size}"`)
+  .replace(/height="24"/, `height="${size}"`)
+  .replace(/class="([^"]*)"/, `class="$1 icon ${cls}"`)
+  .replace("<svg", label ? `<svg role="img" aria-label="${label}"` : `<svg aria-hidden="true" focusable="false"`);
+---
+<Fragment set:html={svg} />

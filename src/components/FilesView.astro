@@ -1,0 +1,66 @@
+---
+// Files 앱 (Nautilus 느낌): 도구막대 + 경로 + 아이콘 격자
+import Icon from "./Icon.astro";
+import FolderGlyph from "./FolderGlyph.astro";
+import { iconFor } from "../lib/icons";
+import type { VDir, VNode } from "../lib/vfs";
+
+interface Props { dir: VDir; ancestors: VDir[] }
+const { dir, ancestors } = Astro.props;
+const up = ancestors.at(-1);
+const crumbs = [...ancestors, dir];
+const count = dir.children.length;
+---
+<div class="files">
+  <div class="files-toolbar">
+    <button type="button" class="tool-btn" data-files="back" aria-label="뒤로" title="뒤로" disabled><Icon name="chevron-left" size={16} /></button>
+    <button type="button" class="tool-btn" data-files="forward" aria-label="앞으로" title="앞으로" disabled><Icon name="chevron-right" size={16} /></button>
+    {up ? (
+      <a class="tool-btn" data-files="up" href={up.url} data-path={up.path} aria-label="상위 폴더" title="상위 폴더"><Icon name="arrow-up" size={16} /></a>
+    ) : (
+      <span class="tool-btn is-disabled" aria-hidden="true"><Icon name="arrow-up" size={16} /></span>
+    )}
+    <nav class="files-crumbs" aria-label="경로">
+      {crumbs.map((c, i) => (
+        <>
+          {i > 0 && <span class="crumb-sep" aria-hidden="true">/</span>}
+          {i === crumbs.length - 1 ? (
+            <span class="crumb is-current" aria-current="page">{c.path === "~" ? "홈" : c.name}</span>
+          ) : (
+            <a class="crumb" href={c.url} data-path={c.path}>{c.path === "~" ? "홈" : c.name}</a>
+          )}
+        </>
+      ))}
+    </nav>
+  </div>
+  <div class="files-scroll">
+  {count === 0 ? (
+    <p class="files-empty">빈 폴더</p>
+  ) : (
+    <ul class="files-grid" role="listbox" aria-label={dir.name}>
+      {dir.children.map((n) => (
+        <li class="files-item" role="option" aria-selected="false" data-path={n.path} data-kind={n.type === "dir" ? "dir" : n.kind}>
+          <a href={n.url} data-path={n.path} tabindex="0" draggable="false" title={n.type === "file" ? n.title : n.meta.description}>
+            {n.type === "dir" ? (
+              <FolderGlyph meta={n.meta} size={52} />
+            ) : n.kind === "image" ? (
+              <span class="files-thumb"><img src={n.url} alt="" loading="lazy" decoding="async" /></span>
+            ) : (
+              <span class={`files-file kind-${n.kind}`}><Icon name={iconFor(n.kind)} size={28} /></span>
+            )}
+            <span class="files-name">{n.name}</span>
+            {n.type === "file" && n.title && <span class="files-sub">{n.title}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+  {dir.meta.readme && (
+    <section class="files-readme" aria-label="README">
+      <header class="files-readme-head"><Icon name="book-open" size={14} />README.md</header>
+      <div class="prose" set:html={dir.meta.readme} />
+    </section>
+  )}
+  </div>
+  <footer class="files-status">{count}개 항목</footer>
+</div>

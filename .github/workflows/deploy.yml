@@ -3,6 +3,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -11,31 +12,36 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.58 은 26.04 브라우저 설치를 지원하지 않는다
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-node@v6
         with:
-          python-version: '3.11'
-      - uses: astral-sh/setup-uv@v6
-      - name: Build metadata and static pages
-        run: uv run --frozen --no-dev python scripts/build_site.py
-      - name: Prepare site
-        run: |
-          mkdir -p _site
-          cp -r index.html style.css src assets about blog twinkle graph github posts \
-            projects.json .nojekyll _site/
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # cv.pdf 를 찍고 브라우저 테스트를 돌릴 Chromium
+      - run: npx playwright install --with-deps chromium
+      - name: Type check
+        run: npx astro check
+      - name: Build (Astro + cv.pdf)
+        run: npm run build
+      - name: Browser tests
+        run: npx playwright test
       - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
         with:
-          path: _site
+          path: dist
+
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.58 은 26.04 브라우저 설치를 지원하지 않는다
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

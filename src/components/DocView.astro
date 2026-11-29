@@ -1,0 +1,54 @@
+---
+// 문서 미리보기 (Editor 앱의 Preview 쪽). 노트북은 NotebookView가 맡는다.
+import { getEntry, render } from "astro:content";
+import Icon from "./Icon.astro";
+import type { VFile } from "../lib/vfs";
+
+interface Props { file: VFile }
+const { file } = Astro.props;
+const ref = file.ref!;
+const entry = await getEntry(ref.collection, ref.id);
+if (!entry) throw new Error(`콘텐츠 없음: ${ref.collection}/${ref.id}`);
+const data = entry.data as Record<string, any>;
+const { Content } = await render(entry as any);
+const dateFmt = new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric" });
+const date = data.date ? dateFmt.format(new Date(data.date)) : undefined;
+const STATUS: Record<string, string> = { active: "진행 중", done: "완료", archived: "보관" };
+---
+<div class={`doc doc-${ref.collection}`}>
+  <article class="prose">
+    {ref.collection === "cv" ? (
+      <header class="doc-head">
+        <h1>{data.name}</h1>
+        {data.headline && <p class="doc-summary">{data.headline}</p>}
+        <p class="doc-links">
+          {Object.entries(data.links ?? {}).map(([k, v]) => (
+            <a href={k === "email" ? `mailto:${v}` : String(v)} target="_blank" rel="noopener">{k}</a>
+          ))}
+          <a href="/cv/cv.pdf" data-path="~/cv/cv.pdf" class="doc-pdf"><Icon name="file-down" size={13} />PDF</a>
+        </p>
+      </header>
+    ) : (
+      <header class="doc-head">
+        <h1>{data.title}</h1>
+        <p class="doc-meta">
+          {date && <span><Icon name="calendar" size={13} />{date}</span>}
+          {data.status && <span class="doc-badge">{STATUS[data.status] ?? data.status}</span>}
+          {data.year && ref.collection === "projects" && <span>{data.year}</span>}
+          {data.tags?.length > 0 && (
+            <span class="doc-tags"><Icon name="tag" size={13} />{data.tags.join(" · ")}</span>
+          )}
+        </p>
+        {data.summary && ref.collection !== "projects" && <p class="doc-summary">{data.summary}</p>}
+        {(data.repo || data.org || data.site) && (
+          <p class="doc-links">
+            {data.repo && <a href={`https://github.com/${data.repo}`} target="_blank" rel="noopener"><Icon name="git-branch" size={13} />{data.repo}</a>}
+            {data.org && <a href={`https://github.com/${data.org}`} target="_blank" rel="noopener"><Icon name="git-branch" size={13} />{data.org}</a>}
+            {data.site && <a href={data.site} target="_blank" rel="noopener"><Icon name="external-link" size={13} />사이트</a>}
+          </p>
+        )}
+      </header>
+    )}
+    <Content />
+  </article>
+</div>

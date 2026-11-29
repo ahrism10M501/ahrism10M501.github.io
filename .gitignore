@@ -1,39 +1,13 @@
-# Claude Code / Superpowers
-.superpowers/
-.claude/
-.worktrees/
-CLAUDE.md
-.venv/
-.pytest_cache/
-
-# Inner files
-docs/
-
-# Python
-__pycache__/
-*.pyc
-scripts/.venv/
-scripts/.pytest_cache/
-
-# 빌드 캐시
-blog/.post_cache.json
-blog/.tag_cache.json
-
-# 빌드 산출물 — templates/ + content.md로부터 build_site.py가 매번 재생성
-index.html
-about/index.html
-blog/index.html
-twinkle/index.html
-graph/index.html
-github/index.html
-posts/*/index.html
-
-# JupyterLite (CI에서 빌드됨)
-lab/
-_jl_contents/
-_site/
-
-# Browser tests
+# Astro
+dist/
+.astro/
 node_modules/
+
+# 브라우저 테스트
 playwright-report/
 test-results/
+
+# 에이전트 작업 파일
+.claude/
+.superpowers/
+.worktrees/
