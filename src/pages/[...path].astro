@@ -1,0 +1,34 @@
+---
+// 모든 폴더·파일이 자기 주소를 가진다. 이 페이지는 그 창 하나를 띄운 데스크톱이다.
+import Desktop from "../layouts/Desktop.astro";
+import Window from "../components/Window.astro";
+import FilesView from "../components/FilesView.astro";
+import DocView from "../components/DocView.astro";
+import { getVfs, walk, findNode, parentPath, type VDir, type VNode } from "../lib/vfs";
+import { iconFor } from "../lib/icons";
+
+export async function getStaticPaths() {
+  const root = await getVfs();
+  return walk(root)
+    .filter((n) => n.url && !(n.type === "file" && !n.ref))
+    .map((n) => ({ params: { path: n.url.replace(/^\/|\/$/g, "") }, props: { path: n.path } }));
+}
+
+const root = await getVfs();
+const node = findNode(root, Astro.props.path) as VNode;
+const ancestors: VDir[] = [];
+for (let p = parentPath(node.path); p; p = parentPath(p)) ancestors.unshift(findNode(root, p) as VDir);
+const title = node.type === "dir" ? (node.path === "~" ? "홈" : node.name) : node.name;
+const docTitle = node.type === "file" && node.title ? node.title : title;
+---
+<Desktop title={`${docTitle} — ahrism`}>
+  {node.type === "dir" ? (
+    <Window path={node.path} url={node.url} title={title} docTitle={docTitle} kind="dir" icon="folder" app="files">
+      <FilesView dir={node} ancestors={ancestors} />
+    </Window>
+  ) : (
+    <Window path={node.path} url={node.url} title={title} docTitle={docTitle} kind={node.kind} icon={iconFor(node.kind)} app="doc">
+      <DocView file={node} />
+    </Window>
+  )}
+</Desktop>

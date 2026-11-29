@@ -1,18 +1,15 @@
 ---
 import Icon from "./Icon.astro";
 import type { VNode } from "../lib/vfs";
+import { FILE_ICON } from "../lib/icons";
 
 interface Props { nodes: VNode[]; depth: number }
 const { nodes, depth } = Astro.props;
-const FILE_ICON: Record<string, string> = {
-  md: "file-text", ipynb: "notebook-text", twinkle: "sticky-note",
-  pdf: "file", image: "image", code: "file-code", url: "link",
-};
 ---
 <ul role="group" class="tree-group" style={`--depth:${depth}`}>
   {nodes.map((n) =>
     n.type === "dir" ? (
-      <li role="treeitem" aria-expanded="false" tabindex="-1" class="tree-item is-dir" data-path={n.path}>
+      <li role="treeitem" aria-expanded="false" tabindex="-1" class="tree-item is-dir" data-path={n.path} data-url={n.url}>
         <div class="tree-row" style={`--depth:${depth}`}>
           <Icon name="chevron-right" size={14} class="tree-chevron" />
           <Icon name="folder" size={15} class="tree-icon icon-closed" />

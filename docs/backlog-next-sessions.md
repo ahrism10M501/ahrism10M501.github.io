@@ -50,3 +50,8 @@ About 페이지의 기술 스택(Python, PyTorch, Verilog 등) 클릭 → 관련
 
 
 프로필 사진: about/profile.jpg 파일 추가 후 <div class="about-profile-placeholder"> → <img class="about-profile-img" src="./profile.jpg"> 로 교체
+---
+
+## D — 데스크톱 리디자인 이후 (2026-11-29)
+
+- Twinkle을 데스크톱에 붙는 **스티키 노트 위젯**으로 (창이 아니라 바탕화면에 고정, category=색)

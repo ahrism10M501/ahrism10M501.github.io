@@ -21,7 +21,7 @@ const { root } = Astro.props;
   </label>
   <nav class="explorer-body">
     <ul role="tree" aria-label="ahrism" class="tree-root">
-      <li role="treeitem" aria-expanded="true" tabindex="0" class="tree-item is-dir is-root" data-path={root.path}>
+      <li role="treeitem" aria-expanded="true" tabindex="0" class="tree-item is-dir is-root" data-path={root.path} data-url={root.url}>
         <div class="tree-row" style="--depth:0">
           <Icon name="chevron-right" size={14} class="tree-chevron" />
           <span class="tree-name">~</span>

@@ -1,0 +1,159 @@
+const { test, expect } = require('@playwright/test');
+
+const settled = (page) => page.waitForFunction(() => document.getAnimations().length === 0);
+
+function collectErrors(page) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
+  return errors;
+}
+
+test.describe('desktop shell', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('folder → Files window → document window, with URL and dock in sync', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto('./');
+    await expect(page.locator('.window')).toHaveCount(0);
+
+    await page.locator('.desk-icon[data-icon="posts"] a').dblclick();
+    const files = page.locator('.window.app-files');
+    await expect(files).toBeVisible();
+    await expect(page).toHaveURL(/\/posts\/$/);
+    await expect(page).toHaveTitle('posts — ahrism');
+
+    await files.locator('.files-item[data-path="~/posts/2026"] a').dblclick();
+    await expect(page).toHaveURL(/\/posts\/2026\/$/);
+    await expect(files.locator('.window-title')).toHaveText('2026');
+
+    // Files 안에서 뒤로 가기 버튼
+    await files.locator('[data-files="back"]').click();
+    await expect(files.locator('.window-title')).toHaveText('posts');
+    await files.locator('[data-files="forward"]').click();
+    await expect(files.locator('.window-title')).toHaveText('2026');
+
+    await files.locator('.files-item[data-path$="nn1.md"] a').dblclick();
+    const doc = page.locator('.window.app-doc');
+    await expect(doc).toBeVisible();
+    await expect(page).toHaveURL(/\/posts\/2026\/nn1\/$/);
+    await expect(doc.locator('h1').first()).toContainText('인공신경망1');
+    expect(await doc.locator('.katex').count()).toBeGreaterThan(0);
+    await expect(page.locator('.dock-windows li')).toHaveCount(2);
+    await expect(page.locator('#explorer .tree-item.is-active')).toHaveAttribute('data-path', /nn1\.md$/);
+
+    // 이미 열린 파일을 다시 열면 새 창 대신 그 창이 앞으로
+    await page.locator('#explorer .tree-item[data-path$="nn1.md"] .tree-row').click();
+    await expect(page.locator('.window')).toHaveCount(2);
+
+    expect(errors).toEqual([]);
+  });
+
+  test('drag, resize, snap, maximize, minimize, close', async ({ page }) => {
+    await page.goto('./');
+    await page.locator('.desk-icon[data-icon="projects"] a').dblclick();
+    const win = page.locator('.window.is-focused');
+    await expect(win).toBeVisible();
+    await settled(page);
+
+    const box = await win.boundingBox();
+    // 크기 조절: 오른쪽 아래 모서리
+    await page.mouse.move(box.x + box.width - 3, box.y + box.height - 3);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - 153, box.y + box.height - 103, { steps: 5 });
+    await page.mouse.up();
+    const resized = await win.boundingBox();
+    expect(Math.round(resized.width)).toBe(Math.round(box.width - 150));
+    expect(Math.round(resized.height)).toBe(Math.round(box.height - 100));
+
+    // 끌기
+    await page.mouse.move(box.x + 200, box.y + 18);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 300, box.y + 98, { steps: 5 });
+    await page.mouse.up();
+    const moved = await win.boundingBox();
+    expect(Math.round(moved.x - box.x)).toBe(100);
+    expect(Math.round(moved.y - box.y)).toBe(80);
+
+    // 화면 왼쪽 끝으로 끌면 반쪽 스냅
+    const desk = await page.locator('#windows').boundingBox();
+    await page.mouse.move(moved.x + 200, moved.y + 18);
+    await page.mouse.down();
+    await page.mouse.move(desk.x + 1, desk.y + 300, { steps: 8 });
+    await page.mouse.up();
+    await expect(win).toHaveClass(/is-snap-left/);
+
+    // 제목줄 더블클릭 = 최대화
+    await win.locator('.window-titlebar').dblclick({ position: { x: 300, y: 18 } });
+    await expect(win).toHaveClass(/is-maximized/);
+
+    // 최소화 → 독에서 복원
+    await win.locator('[data-win="minimize"]').click();
+    await expect(page.locator('.window.is-minimized')).toHaveCount(1);
+    await settled(page);
+    await expect(page).toHaveURL(/\/$/);
+    await page.locator('.dock-windows .dock-item').click();
+    await expect(page.locator('.window.is-minimized')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/projects\/$/);
+
+    await page.locator('.window [data-win="close"]').click();
+    await expect(page.locator('.window')).toHaveCount(0);
+    await expect(page.locator('.dock-windows li')).toHaveCount(0);
+    await expect(page).toHaveTitle('ahrism');
+  });
+
+  test('a fast drag moves a desktop icon to another grid cell and it stays there', async ({ page }) => {
+    await page.goto('./');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    const icon = page.locator('.desk-icon[data-icon="cv"]');
+    const b = await icon.boundingBox();
+    await page.mouse.move(b.x + 40, b.y + 30);
+    await page.mouse.down();
+    await page.mouse.move(b.x + 440, b.y + 30, { steps: 2 });
+    await page.mouse.up();
+    const after = await icon.boundingBox();
+    expect(after.x - b.x).toBe(400);
+    await page.reload();
+    expect((await icon.boundingBox()).x - b.x).toBe(400);
+  });
+
+  test('deep link opens the window maximized; browser back focuses the previous window', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto('./posts/2025/simple-alu/');
+    const win = page.locator('.window');
+    await expect(win).toHaveClass(/is-maximized/);
+    await expect(win.locator('h1').first()).toContainText('ALU');
+    await expect(page).toHaveTitle(/ALU/);
+
+    await page.locator('#explorer .tree-item[data-path="~/projects"] > .tree-row').click();
+    await page.locator('#explorer .tree-item[data-path$="eon-club.md"] .tree-row').click();
+    await expect(page).toHaveURL(/\/projects\/eon-club\/$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/posts\/2025\/simple-alu\/$/);
+    await expect(page.locator('.window.is-focused .window-title')).toHaveText(/simple-alu/);
+    expect(errors).toEqual([]);
+  });
+
+  test('every page builds a window without broken images', async ({ page }) => {
+    const errors = collectErrors(page);
+    for (const url of ['./home/', './posts/2026/nn1/', './posts/2026/nn2/', './posts/2026/nn3/', './cv/', './cv/files/', './twinkle/2026/leader/']) {
+      await page.goto(url);
+      await expect(page.locator('.window')).toHaveCount(1);
+    }
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('narrow screen', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('one tap opens a full-screen window', async ({ page }) => {
+    await page.goto('./');
+    await page.locator('.desk-icon[data-icon="twinkle"] a').tap();
+    const win = page.locator('.window');
+    await expect(win).toBeVisible();
+    await expect(win).toHaveClass(/is-maximized/);
+    await expect(page.locator('#explorer')).toBeHidden();
+  });
+});

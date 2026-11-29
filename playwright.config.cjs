@@ -2,10 +2,11 @@ const { defineConfig } = require('@playwright/test');
 
 module.exports = defineConfig({
   testDir: './tests/browser',
-  use: { baseURL: 'http://127.0.0.1:8765/' },
+  use: { baseURL: 'http://127.0.0.1:4329/' },
   webServer: {
-    command: 'python3 -m http.server 8765 --bind 127.0.0.1 --directory .',
-    url: 'http://127.0.0.1:8765/',
-    timeout: 10000,
+    command: 'npm run build && npx astro preview --ignore-lock --host 127.0.0.1 --port 4329',
+    url: 'http://127.0.0.1:4329/',
+    timeout: 120000,
+    reuseExistingServer: !process.env.CI,
   },
 });

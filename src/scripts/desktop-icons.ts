@@ -103,16 +103,15 @@ export function initDesktopIcons() {
         if (!dragging && Math.hypot(ev.clientX - startX, ev.clientY - startY) < DRAG_THRESHOLD) return;
         if (!dragging) {
           dragging = true;
-          el.setPointerCapture(ev.pointerId);
           el.classList.add("is-dragging");
         }
         el.style.setProperty("--x", `${ev.clientX - rect.left - offX}px`);
         el.style.setProperty("--y", `${ev.clientY - rect.top - offY}px`);
       };
       const up = (ev: PointerEvent) => {
-        el.removeEventListener("pointermove", move);
-        el.removeEventListener("pointerup", up);
-        el.removeEventListener("pointercancel", up);
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", up);
         if (!dragging) {
           if (touch && ev.type === "pointerup") open(el); // 터치는 한 번 탭으로 연다
           return;
@@ -124,9 +123,10 @@ export function initDesktopIcons() {
         };
         drop(el, target);
       };
-      el.addEventListener("pointermove", move);
-      el.addEventListener("pointerup", up);
-      el.addEventListener("pointercancel", up);
+      // 아이콘 밖으로 빠르게 끌어도 놓치지 않게 window에서 받는다
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
     });
   }
 

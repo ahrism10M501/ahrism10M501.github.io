@@ -1,14 +1,15 @@
 ---
 import FolderGlyph from "./FolderGlyph.astro";
 import Icon from "./Icon.astro";
+import { getVfs, findNode } from "../lib/vfs";
 
 // 데스크톱에 놓을 것. 위치는 사용자가 끌어서 바꾸면 localStorage에 남는다.
-const items = [
-  { id: "posts", label: "posts", path: "~/posts", url: "/posts/", tone: "magenta" },
-  { id: "twinkle", label: "twinkle", path: "~/twinkle", url: "/twinkle/", tone: "violet" },
-  { id: "projects", label: "projects", path: "~/projects", url: "/projects/", tone: "blue" },
-  { id: "cv", label: "cv", path: "~/cv", url: "/cv/", tone: "gray" },
-] as const;
+const root = await getVfs();
+const folder = (id: string, tone: "magenta" | "violet" | "blue" | "gray") => {
+  const path = `~/${id}`;
+  return { id, label: id, path, url: findNode(root, path)?.url ?? "/", tone };
+};
+const items = [folder("posts", "magenta"), folder("twinkle", "violet"), folder("projects", "blue"), folder("cv", "gray")];
 const links = [{ id: "github", label: "GitHub.url", url: "https://github.com/ahrism10M501" }];
 ---
 <ul class="desktop-icons" aria-label="데스크톱 아이콘">
