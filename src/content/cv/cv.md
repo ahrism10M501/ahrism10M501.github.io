@@ -23,6 +23,8 @@ I like to understand algorithms from the ground up and build things that actuall
 
 - **Undergraduate Researcher**, RV LAB (Robotics and Vision Lab.), Kyonggi University · 2026.05 – present
   - Robot Team: humanoids and reinforcement learning (advisor: Prof. Minseong Choi)
+  - Taught a Unitree G1 humanoid a kick from human mocap: GMR retargeting, PPO motion tracking in Isaac Lab, sim-to-sim check in MuJoCo. [video](https://ahrism10m501.github.io/projects/g1-kick/)
+  - Ported unitree_rl_lab to Isaac Lab 3.0 / Isaac Sim 6; writing a step-by-step G1 training tutorial.
 
 ## Leadership
 
@@ -46,7 +48,7 @@ I like to understand algorithms from the ground up and build things that actuall
 - **Tools for my club and lab** · 2026
   - [eon-editor](https://github.com/ahrism10M501/eon-editor): desktop Markdown editor for GitHub Pages sites that uses local Git credentials instead of stored tokens.
   - [ppt-gener](https://github.com/ahrism10M501/ppt_gener_harness): presentation-generation harness for AI coding agents, including the RV LAB slide template.
-  - [This site](https://ahrism10m501.github.io/): a static blog that works like a desktop (Astro, Playwright tests, GitHub Actions).
+  - [This site](https://ahrism10m501.github.io/): a desktop-style static blog (Astro) with [study notes](https://ahrism10m501.github.io/posts/) on neural networks from scratch, ML, algorithms, and more.
 
 ## Certifications
 
@@ -57,9 +59,6 @@ I like to understand algorithms from the ground up and build things that actuall
 
 - **Languages** — Python, C/C++, MATLAB, JavaScript/TypeScript
 - **AI** — PyTorch, NumPy, scikit-learn, YOLO; neural networks implemented from scratch
+- **Robotics** — Isaac Sim, Isaac Lab, MuJoCo, reinforcement learning (PPO, rsl_rl), motion retargeting (GMR)
 - **Hardware** — KLayout, DEVSIM/TCAD, Simulink, Arduino, digital logic design
 - **Tools** — Git, GitHub Actions, Docker, Astro, Jekyll
-
-## Writing
-
-- Study notes on [the blog](https://ahrism10m501.github.io/posts/): neural networks from scratch, machine-learning fundamentals, algorithms, Python, Assembly, Simulink, and more.
