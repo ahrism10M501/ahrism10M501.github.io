@@ -1,22 +1,22 @@
 ---
 import FolderGlyph from "./FolderGlyph.astro";
 import Icon from "./Icon.astro";
-import { getVfs, findNode } from "../lib/vfs";
+import { getVfs, findNode, type VDir } from "../lib/vfs";
 
 // 데스크톱에 놓을 것. 위치는 사용자가 끌어서 바꾸면 localStorage에 남는다.
 const root = await getVfs();
-const folder = (id: string, tone: "magenta" | "violet" | "blue" | "gray") => {
-  const path = `~/${id}`;
-  return { id, label: id, path, url: findNode(root, path)?.url ?? "/", tone };
+const folder = (id: string) => {
+  const dir = findNode(root, `~/${id}`) as VDir;
+  return { id, label: id, path: dir.path, url: dir.url, meta: dir.meta };
 };
-const items = [folder("posts", "magenta"), folder("twinkle", "violet"), folder("projects", "blue"), folder("cv", "gray")];
+const items = ["posts", "twinkle", "projects", "cv"].map(folder);
 const links = [{ id: "github", label: "GitHub.url", url: "https://github.com/ahrism10M501" }];
 ---
 <ul class="desktop-icons" aria-label="데스크톱 아이콘">
   {items.map((it) => (
     <li class="desk-icon" data-icon={it.id}>
-      <a href={it.url} data-open={it.path} draggable="false">
-        <FolderGlyph tone={it.tone} />
+      <a href={it.url} data-open={it.path} draggable="false" title={it.meta.description}>
+        <FolderGlyph meta={it.meta} />
         <span class="desk-label">{it.label}</span>
       </a>
     </li>

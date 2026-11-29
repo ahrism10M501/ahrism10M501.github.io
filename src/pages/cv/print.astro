@@ -1,0 +1,57 @@
+---
+// cv.pdf 의 원본 페이지 (밝은 A4). scripts/cv-pdf.mjs 가 빌드 끝에 이 페이지를 PDF로 찍는다.
+// 파일(file://)에서 바로 열 수 있게 스타일을 모두 안에 넣는다.
+import { getEntry, render } from "astro:content";
+
+const cv = await getEntry("cv", "cv");
+if (!cv) throw new Error("src/content/cv/cv.md 가 없습니다");
+const { Content } = await render(cv);
+const { name, headline, links } = cv.data;
+const label = (k: string, v: string) => (k === "email" ? v : v.replace(/^https?:\/\/(www\.)?/, ""));
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>{name} — CV</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <style is:inline>
+      @page { size: A4; margin: 18mm 16mm; }
+      * { box-sizing: border-box; }
+      body { margin: 0; color: #1a1a1a; font: 10.5pt/1.65 "Pretendard Variable", Pretendard, system-ui, sans-serif; word-break: keep-all; }
+      main { max-width: 178mm; margin: 0 auto; }
+      header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12mm; padding-bottom: 5mm; border-bottom: 2px solid #dc00c9; margin-bottom: 6mm; }
+      h1 { margin: 0; font-size: 24pt; letter-spacing: -0.01em; }
+      .headline { margin: 1mm 0 0; color: #555; font-size: 11pt; }
+      .links { margin: 0; padding: 0; list-style: none; text-align: right; font-size: 9pt; color: #444; }
+      .links li { white-space: nowrap; }
+      .links a { color: inherit; text-decoration: none; }
+      header > div { flex: 1; min-width: 0; }
+      .links b { color: #4a62ff; font-weight: 600; margin-right: 2mm; text-transform: capitalize; }
+      h2 { margin: 7mm 0 2.5mm; font-size: 12.5pt; color: #4a62ff; letter-spacing: 0.02em; break-after: avoid; }
+      p { margin: 0 0 2.5mm; }
+      ul { margin: 0 0 2mm; padding-left: 4.5mm; }
+      li { margin: 0 0 1.2mm; break-inside: avoid; }
+      strong { color: #000; }
+      a { color: #4a62ff; }
+      @media screen { body { background: #e9e9e9; padding: 12mm 0; } main { background: #fff; padding: 18mm 16mm; box-shadow: 0 2px 12px rgba(0,0,0,.15); } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>{name}</h1>
+          {headline && <p class="headline">{headline}</p>}
+        </div>
+        <ul class="links">
+          {Object.entries(links).map(([k, v]) => (
+            <li><b>{k}</b><a href={k === "email" ? `mailto:${v}` : v}>{label(k, v)}</a></li>
+          ))}
+        </ul>
+      </header>
+      <Content />
+    </main>
+  </body>
+</html>

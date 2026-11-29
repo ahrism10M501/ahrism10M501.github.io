@@ -157,3 +157,46 @@ test.describe('narrow screen', () => {
     await expect(page.locator('#explorer')).toBeHidden();
   });
 });
+
+test.describe('site plumbing', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('old URLs redirect to the new ones', async ({ page }) => {
+    for (const [from, to] of [
+      ['./posts/nn1/', /\/posts\/2026\/nn1\/$/],
+      ['./posts/simple_ALU/', /\/posts\/2025\/simple-alu\/$/],
+      ['./posts/Gaussian_%20Z-score_Normalization/', /\/posts\/2026\/zscore-normalization\/$/],
+      ['./blog/', /\/posts\/$/],
+      ['./about/', /\/cv\/$/],
+    ]) {
+      await page.goto(from);
+      await expect(page).toHaveURL(to);
+      await expect(page.locator('.window')).toHaveCount(1);
+    }
+    await page.goto('./twinkle/#2026-04-27-agentDrivenDev');
+    await expect(page).toHaveURL(/\/twinkle\/2026\/agent-driven-dev\/$/);
+  });
+
+  test('folders show their README and emblem; cv.pdf is built and opens', async ({ page }) => {
+    await page.goto('./posts/');
+    await expect(page.locator('.files-readme')).toContainText('긴 글');
+    await page.goto('./');
+    await expect(page.locator('.desk-icon[data-icon="posts"] .folder-cover image')).toHaveCount(1);
+    await expect(page.locator('.desk-icon[data-icon="twinkle"] .folder-glyph svg')).toHaveCount(1);
+
+    const pdf = await page.request.get('./cv/cv.pdf');
+    expect(pdf.status()).toBe(200);
+    expect(pdf.headers()['content-type']).toContain('pdf');
+
+    await page.goto('./cv/');
+    await page.locator('.doc-pdf').first().click();
+    await expect(page.locator('.window.app-pdf .pv-slot canvas').first()).toBeVisible();
+  });
+
+  test('unknown paths show the 404 window on the desktop', async ({ page }) => {
+    const res = await page.goto('./no/such/page/');
+    expect(res.status()).toBe(404);
+    await expect(page.locator('.not-found-code')).toHaveText('404');
+    await expect(page.locator('.dock')).toBeVisible();
+  });
+});

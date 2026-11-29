@@ -25,6 +25,7 @@ const STATUS: Record<string, string> = { active: "진행 중", done: "완료", a
           {Object.entries(data.links ?? {}).map(([k, v]) => (
             <a href={k === "email" ? `mailto:${v}` : String(v)} target="_blank" rel="noopener">{k}</a>
           ))}
+          <a href="/cv/cv.pdf" data-path="~/cv/cv.pdf" class="doc-pdf"><Icon name="file-down" size={13} />PDF</a>
         </p>
       </header>
     ) : (

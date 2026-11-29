@@ -7,6 +7,7 @@ import { mountImageViewer, type AppContext } from "./apps/image";
 import { mountTextViewer } from "./apps/text";
 import { mountPdfViewer } from "./apps/pdf";
 import { mountTerminal } from "./apps/terminal";
+import { legacyTwinkleHashes } from "../data/legacy.mjs";
 
 // 페이지 없이 브라우저에서 바로 만드는 창
 const CLIENT_APPS: Record<string, { app: string; icon: string; w: number; h: number }> = {
@@ -634,6 +635,14 @@ export function initWindowManager() {
     const win = register(el, { maximized: true });
     focus(win, "none");
     history.replaceState({ path: win.path, url: win.url }, "", location.href);
+  }
+
+  // 예전 Twinkle 주소 /twinkle/#2026-04-27-agentDrivenDev → 그 노트를 연다
+  const legacyHash = decodeURIComponent(location.hash.slice(1));
+  const legacyTarget = location.pathname === "/twinkle/" ? (legacyTwinkleHashes as Record<string, string>)[legacyHash] : undefined;
+  if (legacyTarget && pathOfUrl.has(legacyTarget)) {
+    history.replaceState(history.state, "", "/twinkle/");
+    open({ path: pathOfUrl.get(legacyTarget)!, url: legacyTarget });
   }
 
   // ── 뒤로/앞으로 ──

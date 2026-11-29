@@ -1,8 +1,10 @@
 // 가상 파일 시스템: src/content/ 의 실제 파일 트리를 홈 폴더(~)로 보여준다.
 // 탐색기, 데스크톱 아이콘, (나중에) Files 창과 터미널이 모두 이 트리 하나를 본다.
 import { getCollection } from "astro:content";
-import { readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { parse as parseYaml } from "yaml";
+import { renderMarkdown } from "./markdown";
 
 export type FileKind = "md" | "ipynb" | "twinkle" | "pdf" | "image" | "code" | "text" | "url";
 
@@ -28,12 +30,25 @@ export interface VFile {
   date?: string; // YYYY-MM-DD (글은 머리말 날짜, 첨부는 수정 시각)
 }
 
+export type FolderTone = "magenta" | "violet" | "blue" | "gray" | "amber" | "green";
+
+/** 폴더 모양: 그 폴더의 README.md 머리말에서 읽는다. 없으면 기본값. */
+export interface FolderMeta {
+  tone: FolderTone;
+  icon?: string; // 폴더 앞면에 찍히는 Lucide 아이콘
+  label?: string; // 아이콘 대신 짧은 글자 (연도 폴더는 자동으로 연도)
+  cover?: string; // 폴더 틈으로 삐져나오는 대표 사진
+  description?: string;
+  readme?: string; // README 본문 HTML (Files 창 아래에 보인다)
+}
+
 export interface VDir {
   type: "dir";
   name: string;
   path: string;
   url: string; // 폴더 창 주소. "~" -> /home/, "~/posts/2026" -> /posts/2026/
   children: VNode[];
+  meta: FolderMeta;
 }
 
 export type VNode = VFile | VDir;
@@ -62,7 +77,7 @@ function insert(root: VDir, segs: string[], file: Omit<VFile, "type" | "name" | 
   for (const seg of segs.slice(0, -1)) {
     let next = dir.children.find((c): c is VDir => c.type === "dir" && c.name === seg);
     if (!next) {
-      next = { type: "dir", name: seg, path: `${dir.path}/${seg}`, url: "", children: [] };
+      next = { type: "dir", name: seg, path: `${dir.path}/${seg}`, url: "", children: [], meta: { tone: "gray" } };
       dir.children.push(next);
     }
     dir = next;
@@ -89,9 +104,9 @@ export function getVfs(): Promise<VDir> {
 }
 
 async function build(): Promise<VDir> {
-  const root: VDir = { type: "dir", name: "~", path: "~", url: "/home/", children: [] };
+  const root: VDir = { type: "dir", name: "~", path: "~", url: "/home/", children: [], meta: { tone: "gray" } };
   for (const name of ["posts", "twinkle", "projects", "cv", "images", "files"]) {
-    root.children.push({ type: "dir", name, path: `~/${name}`, url: "", children: [] });
+    root.children.push({ type: "dir", name, path: `~/${name}`, url: "", children: [], meta: { tone: "gray" } });
   }
   // public/images → ~/images, public/files → ~/files
   for (const top of ["images", "files"]) {
@@ -105,7 +120,7 @@ async function build(): Promise<VDir> {
     for (const rel of entries.sort()) {
       const abs = join(base, rel);
       const st = statSync(abs);
-      if (!st.isFile() || rel.split("/").some((s) => s.startsWith("."))) continue;
+      if (!st.isFile() || rel.split("/").some((s) => s.startsWith(".")) || /(^|\/)README\.md$/.test(rel)) continue;
       const kind = ASSET_KIND.find(([re]) => re.test(rel))?.[1] ?? "text";
       insert(root, [top, ...rel.split("/")], {
         kind, url: `/${top}/${rel}`, size: st.size, date: ymd(st.mtime),
@@ -146,9 +161,60 @@ async function build(): Promise<VDir> {
     });
   }
 
+  // cv.pdf 는 빌드 마지막에 cv.md 로 만든다 (scripts/cv-pdf.mjs)
+  const cvDir = root.children.find((c): c is VDir => c.type === "dir" && c.name === "cv");
+  cvDir?.children.push({ type: "file", name: "cv.pdf", path: "~/cv/cv.pdf", kind: "pdf", url: "/cv/cv.pdf", title: "CV (PDF)" });
+
   sortTree(root);
   assignDirUrls(root);
+  await assignFolderMeta(root);
   return root;
+}
+
+// ── 폴더 모양 ──
+const TOP_DEFAULTS: Record<string, Partial<FolderMeta>> = {
+  "~": { tone: "gray", icon: "house" },
+  "~/posts": { tone: "magenta", icon: "book-open" },
+  "~/twinkle": { tone: "violet", icon: "sparkles" },
+  "~/projects": { tone: "blue", icon: "rocket" },
+  "~/cv": { tone: "gray", icon: "id-card" },
+  "~/images": { tone: "amber", icon: "image" },
+  "~/files": { tone: "green", icon: "paperclip" },
+};
+const TONES = new Set(["magenta", "violet", "blue", "gray", "amber", "green"]);
+
+function readmeFile(dirPath: string): string | null {
+  // ~ → src/content/README.md, ~/posts/2026 → src/content/posts/2026/README.md
+  const rel = dirPath === "~" ? "" : dirPath.slice(2);
+  for (const base of ["src/content", "public"]) {
+    if (base === "public" && !/^(images|files)(\/|$)/.test(rel)) continue;
+    const f = join(base, rel, "README.md");
+    if (existsSync(f)) return f;
+  }
+  return null;
+}
+
+async function assignFolderMeta(dir: VDir, parent?: FolderMeta) {
+  const meta: FolderMeta = { tone: parent?.tone ?? "gray", ...TOP_DEFAULTS[dir.path] };
+  if (/^\d{4}$/.test(dir.name)) meta.label = dir.name; // 연도 폴더
+  const file = readmeFile(dir.path);
+  if (file) {
+    const raw = readFileSync(file, "utf8");
+    const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+    const fm = (m ? parseYaml(m[1]) : null) ?? {};
+    const body = (m ? m[2] : raw).trim();
+    if (typeof fm.icon === "string") { meta.icon = fm.icon; delete meta.label; }
+    if (typeof fm.label === "string") { meta.label = fm.label.slice(0, 4); delete meta.icon; }
+    if (typeof fm.cover === "string") meta.cover = fm.cover;
+    if (typeof fm.color === "string" && TONES.has(fm.color)) meta.tone = fm.color as FolderTone;
+    if (typeof fm.description === "string") meta.description = fm.description;
+    if (body) {
+      meta.readme = await renderMarkdown(body);
+      meta.description ??= body.split("\n").find((l) => l.trim() && !l.startsWith("#"))?.replace(/[*`_]/g, "").trim();
+    }
+  }
+  dir.meta = meta;
+  for (const c of dir.children) if (c.type === "dir") await assignFolderMeta(c, meta);
 }
 
 // 폴더 주소는 경로 그대로(/posts/2026/). 같은 주소를 파일이 쓰고 있으면

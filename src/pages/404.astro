@@ -1,0 +1,14 @@
+---
+// 없는 주소: 데스크톱 위에 오류 창 하나.
+import Desktop from "../layouts/Desktop.astro";
+import Window from "../components/Window.astro";
+---
+<Desktop title="찾을 수 없음 — ahrism">
+  <Window path="app:404" url="" title="찾을 수 없음" docTitle="찾을 수 없음" kind="dialog" icon="file" app="text">
+    <div class="not-found">
+      <p class="not-found-code">404</p>
+      <p>이 주소에는 파일이 없어요. 옮겨졌거나 지워졌을 수 있습니다.</p>
+      <p><a href="/" data-path="~">데스크톱으로</a> · 터미널에서 <code>find ~ -iname '*검색어*'</code></p>
+    </div>
+  </Window>
+</Desktop>

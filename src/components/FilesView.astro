@@ -9,8 +9,6 @@ interface Props { dir: VDir; ancestors: VDir[] }
 const { dir, ancestors } = Astro.props;
 const up = ancestors.at(-1);
 const crumbs = [...ancestors, dir];
-const tone = (n: VNode) =>
-  n.path.startsWith("~/twinkle") ? "violet" : n.path.startsWith("~/projects") ? "blue" : n.path.startsWith("~/cv") ? "gray" : "magenta";
 const count = dir.children.length;
 ---
 <div class="files">
@@ -35,15 +33,16 @@ const count = dir.children.length;
       ))}
     </nav>
   </div>
+  <div class="files-scroll">
   {count === 0 ? (
     <p class="files-empty">빈 폴더</p>
   ) : (
     <ul class="files-grid" role="listbox" aria-label={dir.name}>
       {dir.children.map((n) => (
         <li class="files-item" role="option" aria-selected="false" data-path={n.path} data-kind={n.type === "dir" ? "dir" : n.kind}>
-          <a href={n.url} data-path={n.path} tabindex="0" draggable="false" title={n.type === "file" ? n.title : undefined}>
+          <a href={n.url} data-path={n.path} tabindex="0" draggable="false" title={n.type === "file" ? n.title : n.meta.description}>
             {n.type === "dir" ? (
-              <FolderGlyph tone={tone(n)} size={52} />
+              <FolderGlyph meta={n.meta} size={52} />
             ) : n.kind === "image" ? (
               <span class="files-thumb"><img src={n.url} alt="" loading="lazy" decoding="async" /></span>
             ) : (
@@ -56,5 +55,12 @@ const count = dir.children.length;
       ))}
     </ul>
   )}
+  {dir.meta.readme && (
+    <section class="files-readme" aria-label="README">
+      <header class="files-readme-head"><Icon name="book-open" size={14} />README.md</header>
+      <div class="prose" set:html={dir.meta.readme} />
+    </section>
+  )}
+  </div>
   <footer class="files-status">{count}개 항목</footer>
 </div>

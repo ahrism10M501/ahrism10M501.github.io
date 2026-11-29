@@ -69,7 +69,7 @@ function notebookLoader(base: string): Loader {
 const posts = defineCollection({
   loader: glob({
     base: "./src/content/posts",
-    pattern: "**/[^_]*.md",
+    pattern: ["**/[^_]*.md", "!**/README.md"],
     generateId: ({ entry }) => datedId(entry),
   }),
   schema: postSchema,
@@ -83,7 +83,7 @@ const notebooks = defineCollection({
 const twinkle = defineCollection({
   loader: glob({
     base: "./src/content/twinkle",
-    pattern: "**/[^_]*.md",
+    pattern: ["**/[^_]*.md", "!**/README.md"],
     generateId: ({ entry }) => datedId(entry),
   }),
   schema: z.object({
@@ -96,7 +96,7 @@ const twinkle = defineCollection({
 });
 
 const projects = defineCollection({
-  loader: glob({ base: "./src/content/projects", pattern: "**/[^_]*.md" }),
+  loader: glob({ base: "./src/content/projects", pattern: ["**/[^_]*.md", "!**/README.md"] }),
   schema: z.object({
     title: z.string(),
     summary: z.string(),

@@ -1,12 +1,88 @@
 {
   "presetLabel": "ahrism desktop",
-  "postsDir": "src/content/posts",
-  "newsDir": "src/content/twinkle",
-  "projectsDir": "src/content/projects",
-  "useYearSubdir": true,
-  "datePrefixFilename": true,
   "imagesDir": "public/images",
   "webImagePrefix": "/images",
   "useImageBuckets": false,
-  "labelsFile": "src/data/labels.yml"
+  "labelsFile": "src/data/labels.yml",
+  "collections": [
+    {
+      "id": "posts",
+      "label": "블로그 글",
+      "dir": "src/content/posts",
+      "includeSubdirs": true,
+      "extensions": [
+        ".md",
+        ".markdown",
+        ".mdx"
+      ],
+      "kind": "post",
+      "useYearSubdir": true,
+      "datePrefixFilename": true,
+      "categoryField": "category",
+      "defaultCategory": "seminar"
+    },
+    {
+      "id": "news",
+      "label": "Twinkle",
+      "dir": "src/content/twinkle",
+      "includeSubdirs": true,
+      "extensions": [
+        ".md",
+        ".markdown",
+        ".mdx"
+      ],
+      "kind": "news",
+      "useYearSubdir": true,
+      "datePrefixFilename": true,
+      "categoryField": "category",
+      "defaultCategory": "notice"
+    },
+    {
+      "id": "projects",
+      "label": "프로젝트",
+      "dir": "src/content/projects",
+      "includeSubdirs": true,
+      "extensions": [
+        ".md",
+        ".markdown",
+        ".mdx"
+      ],
+      "kind": "project",
+      "useYearSubdir": false,
+      "datePrefixFilename": false,
+      "categoryField": "status",
+      "defaultCategory": "active"
+    },
+    {
+      "id": "cv",
+      "label": "Cv",
+      "dir": "src/content/cv",
+      "includeSubdirs": true,
+      "extensions": [
+        ".md",
+        ".markdown",
+        ".mdx",
+        ".ipynb"
+      ],
+      "kind": "post",
+      "useYearSubdir": false,
+      "datePrefixFilename": true,
+      "categoryField": "category"
+    },
+    {
+      "id": "pages",
+      "label": "독립 페이지 · 문서",
+      "dir": "",
+      "includeSubdirs": false,
+      "extensions": [
+        ".md",
+        ".markdown",
+        ".mdx"
+      ],
+      "kind": "page",
+      "useYearSubdir": false,
+      "datePrefixFilename": false,
+      "categoryField": "none"
+    }
+  ]
 }
