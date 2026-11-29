@@ -1,0 +1,12 @@
+{
+  "presetLabel": "ahrism desktop",
+  "postsDir": "src/content/posts",
+  "newsDir": "src/content/twinkle",
+  "projectsDir": "src/content/projects",
+  "useYearSubdir": true,
+  "datePrefixFilename": true,
+  "imagesDir": "public/images",
+  "webImagePrefix": "/images",
+  "useImageBuckets": false,
+  "labelsFile": "src/data/labels.yml"
+}

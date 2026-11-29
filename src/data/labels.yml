@@ -1,0 +1,22 @@
+# eon-editor의 글 종류별 분류 목록. 키가 머리말 category/status 값이 된다.
+# eon-editor는 twinkle을 "소식(news)" 칸으로 다룬다 (.eon-editor.json의 newsDir).
+
+post_categories:
+  study: 공부
+  tech: 기술
+  project: 프로젝트
+  review: 리뷰
+  log: 기록
+  essay: 생각
+
+# twinkle 분류 = 스티키 노트 색
+news_categories:
+  thought: 생각      # 노랑
+  idea: 아이디어     # 분홍
+  debug: 디버깅      # 파랑
+  log: 기록          # 초록
+
+project_status:
+  active: 진행 중
+  done: 완료
+  archived: 보관
