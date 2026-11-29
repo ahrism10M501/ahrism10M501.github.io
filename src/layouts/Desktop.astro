@@ -48,6 +48,12 @@ const CLIENT_ICONS = [
   </head>
   <body>
     <canvas class="wallpaper" id="wallpaper" aria-hidden="true"></canvas>
+    {import.meta.env.DEV && (
+      <label class="wallpaper-preview" id="wallpaper-preview" hidden>
+        배경 시안
+        <select></select>
+      </label>
+    )}
     <TopBar />
     <div class="workspace">
       <Dock />
@@ -70,3 +76,26 @@ const CLIENT_ICONS = [
     </script>
   </body>
 </html>
+
+<style>
+  .wallpaper-preview {
+    position: fixed;
+    z-index: 51;
+    inset: calc(var(--topbar-h) + 8px) auto auto 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+  }
+
+  .wallpaper-preview select {
+    font: inherit;
+    color: inherit;
+    background: var(--bg);
+  }
+</style>

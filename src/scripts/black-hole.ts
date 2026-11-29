@@ -1,0 +1,161 @@
+import { capturedPhoton, PhotonDisk } from "./photon-disk";
+
+export const BLACK_HOLE_DURATION = 25;
+const GRAVITY = 0.00115;
+const SCHWARZSCHILD_RADIUS = 0.036;
+const CAPTURE_RADIUS = 0.048;
+const STEP = 1 / 120;
+
+interface Point { x: number; y: number }
+interface Star extends Point { vx: number; vy: number; capturedAt?: number }
+interface Stream {
+  star: number;
+  launch: number;
+  duration: number;
+  angle: number;
+  spin: number;
+  radius: number;
+  lifetime: number;
+}
+
+const clamp = (x: number) => Math.min(1, Math.max(0, x));
+const smooth = (x: number) => {
+  const t = clamp(x);
+  return t * t * (3 - 2 * t);
+};
+
+export class BlackHole {
+  private time = 0;
+  private readonly stars: Star[];
+  private readonly streams: Stream[] = [];
+  private disk?: PhotonDisk;
+
+  constructor(points: Point[], cx: number, cy: number, scale: number) {
+    this.stars = points.map((point, i) => {
+      const x = (point.x - cx) / scale;
+      const y = (point.y - cy) / scale;
+      const r = Math.hypot(x, y);
+      const order = i * 0.61803398875 % 1;
+      if (r > 0.14) {
+        const launch = 0.18 + 2.7 * r + 0.8 * order;
+        const duration = 1.7 + 3.4 * r;
+        const direction = Math.atan2(-y, x);
+        for (let packet = 0; packet < 6; packet++) {
+          const phase = (order + packet * 0.382) % 1;
+          const spin = 1.7 + phase * 2.8;
+          this.streams.push({
+            star: i, launch: launch + packet * 0.19, duration: duration * (0.85 + 0.32 * phase), angle: direction + spin,
+            spin, radius: 9.1 + phase * 5.1, lifetime: 4.2 + phase * 2.75,
+          });
+        }
+      }
+      if (r <= CAPTURE_RADIUS) return { x, y, vx: 0, vy: 0, capturedAt: 0 };
+
+      const circularSpeed = Math.sqrt(GRAVITY * r) / (r - SCHWARZSCHILD_RADIUS);
+      const circular = order >= 0.84 && r > 3 * SCHWARZSCHILD_RADIUS;
+      const flyby = order >= 0.64 && !circular;
+      const distant = 1 - 0.62 * smooth((r - 0.34) / 0.65);
+      const inward = circular ? 0 : distant * (0.014 + 0.052 / (1 + 8 * r * r)) * (flyby ? 1.8 : 1);
+      const tangential = distant * circularSpeed * (circular ? 1 : flyby ? 1.25 : 0.24 + 0.32 * order);
+      const direction = i % 3 === 0 ? -1 : 1;
+      return {
+        x, y,
+        vx: (-inward * x - direction * tangential * y) / r,
+        vy: (-inward * y + direction * tangential * x) / r,
+      };
+    });
+  }
+
+  center(cx: number, cy: number, scale: number, elapsed: number) {
+    const drift = smooth(elapsed / 4) * (1 - smooth((elapsed - 13) / 5));
+    return {
+      x: cx + scale * 0.092 * drift * Math.sin(elapsed * 0.38),
+      y: cy + scale * 0.056 * drift * Math.sin(elapsed * 0.56),
+    };
+  }
+
+  advance(elapsed: number) {
+    const end = Math.min(elapsed, 15);
+    while (this.time + STEP <= end) {
+      this.time += STEP;
+      for (const star of this.stars) {
+        if (star.capturedAt !== undefined) continue;
+        this.kick(star);
+        star.x += star.vx * STEP;
+        star.y += star.vy * STEP;
+        if (Math.hypot(star.x, star.y) <= CAPTURE_RADIUS) star.capturedAt = this.time;
+        else this.kick(star);
+      }
+    }
+  }
+
+  project(point: Point, cx: number, cy: number, center: Point, scale: number, elapsed: number, index: number) {
+    const star = this.stars[index];
+    if (star.capturedAt !== undefined && elapsed >= 20) {
+      const delay = 4 * (index * 0.61803398875 % 1);
+      return smooth(elapsed - 20 - delay);
+    }
+
+    const restore = smooth((elapsed - 15) / 10);
+    const drift = 1 - smooth(Math.hypot(star.x, star.y) / 0.8);
+    point.x = (cx + (center.x - cx) * drift + star.x * scale) * (1 - restore) + point.x * restore;
+    point.y = (cy + (center.y - cy) * drift + star.y * scale) * (1 - restore) + point.y * restore;
+    return star.capturedAt === undefined ? 1 : 1 - smooth((elapsed - star.capturedAt) / 0.25);
+  }
+
+  draw(ctx: CanvasRenderingContext2D, points: Point[], center: Point, size: number, elapsed: number) {
+    if (elapsed >= 18) return;
+
+    ctx.save();
+    for (const stream of this.streams) {
+      const age = elapsed - stream.launch - stream.duration;
+      if (age >= 0) {
+        const progress = age / stream.lifetime;
+        const radius = stream.radius + (6 - stream.radius) * clamp(progress) ** 1.35;
+        const azimuth = stream.angle + Math.min(age, stream.lifetime) * 36 / ((radius + stream.radius) / 2) ** 1.5;
+        if (progress < 1) {
+          const disk = this.disk ??= new PhotonDisk();
+          disk.particle(ctx, center.x, center.y, size, radius, azimuth, 0.65 + 0.42 * smooth(progress));
+        } else {
+          const plunge = (age - stream.lifetime) / 0.9;
+          if (plunge >= 1) continue;
+          const ray = capturedPhoton(plunge, 2.5 + stream.spin * 0.52);
+          const direction = azimuth + ray.bend;
+          const distance = size * ray.radius / Math.sqrt(27);
+          const x = center.x + Math.cos(direction) * distance;
+          const y = center.y - Math.sin(direction) * distance * (0.26 + 0.22 * plunge);
+          ctx.fillStyle = "#ff864c";
+          ctx.globalAlpha = 0.75 * (1 - smooth((plunge - 0.52) / 0.48));
+          ctx.fillRect(x - 0.45, y - 0.45, 0.9, 0.9);
+        }
+        continue;
+      }
+      const p = 1 + age / stream.duration;
+      if (p <= 0) continue;
+
+      const source = points[stream.star];
+      const dx = source.x - center.x;
+      const dy = center.y - source.y;
+      const startAngle = Math.atan2(dy, dx);
+      const offset = stream.angle - stream.spin - startAngle;
+      const turn = startAngle + p * p * (stream.spin + Math.atan2(Math.sin(offset), Math.cos(offset)));
+      const distance = Math.hypot(dx, dy) * (1 - p) ** 2 + size * stream.radius / Math.sqrt(27) * p;
+      const yScale = 1 - 0.74 * smooth((p - 0.44) / 0.56);
+      const x = center.x + Math.cos(turn) * distance;
+      const y = center.y - Math.sin(turn) * distance * yScale;
+      ctx.fillStyle = "#ffd99f";
+      ctx.globalAlpha = 0.72 * smooth(p / 0.12);
+      const dot = 0.65 + 0.55 * p;
+      ctx.fillRect(x - dot / 2, y - dot / 2, dot, dot);
+    }
+    ctx.restore();
+  }
+
+  private kick(star: Star) {
+    // Paczyński–Wiita: Φ = −GM/(r − rₛ). Half kick for the leapfrog step.
+    const r = Math.hypot(star.x, star.y);
+    const impulse = -GRAVITY * STEP / (2 * r * (r - SCHWARZSCHILD_RADIUS) ** 2);
+    star.vx += star.x * impulse;
+    star.vy += star.y * impulse;
+  }
+}

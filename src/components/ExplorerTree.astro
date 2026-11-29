@@ -12,7 +12,7 @@ const chevron = useIcon("chevron-right", 14, "tree-chevron");
 <ul role="group" class="tree-group" style={`--depth:${depth}`}>
   {nodes.map((n) =>
     n.type === "dir" ? (
-      <li role="treeitem" aria-expanded="false" tabindex="-1" class="tree-item is-dir" data-path={n.path} data-url={n.url}>
+  <li role="treeitem" aria-expanded="false" tabindex="-1" class="tree-item is-dir" data-path={n.path} data-url={n.url} data-id={n.path.startsWith("~/tags/") ? n.path.slice(2).toLowerCase() : undefined}>
         <div class="tree-row" style={`--depth:${depth}`}>
           <Fragment set:html={chevron} />
           {n.meta.icon && n.path !== "~/posts" ? (

@@ -36,6 +36,11 @@ a { color: inherit; }
     var(--bg);
 }
 :root[data-wallpaper="solid"] .wallpaper { background: var(--bg); }
+:root .wallpaper[data-black-hole] {
+  z-index: 55;
+  background: transparent;
+  pointer-events: none;
+}
 
 /* ── 상단바 ──────────────────────────────────────────── */
 .topbar {

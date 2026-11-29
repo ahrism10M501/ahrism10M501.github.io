@@ -122,9 +122,9 @@ export async function initExplorer() {
     e.preventDefault();
   });
 
-  // ── 배경 그래프 연동: 파일 위에 올리면 그 글의 노드가 빛난다 ──
+  // ── 배경 그래프 연동: 콘텐츠와 태그 노드를 강조한다 ──
   tree.addEventListener("pointerover", (e) => {
-    const li = (e.target as HTMLElement).closest<HTMLLIElement>(".is-file");
+    const li = (e.target as HTMLElement).closest(".tree-row")?.closest<HTMLLIElement>(".tree-item");
     hoverNode(li?.dataset.id ?? null);
   });
   tree.addEventListener("pointerleave", () => hoverNode(null));

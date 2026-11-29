@@ -2,6 +2,7 @@
 // 지원: ls cd pwd cat head tail grep find tree wc sort uniq open echo clear history
 //       man help whoami date uname hostname fastfetch(neofetch) exit, 파이프 |, ;, 와일드카드 * ?
 import { openPath } from "../bus";
+import { triggerBlackHole } from "../wallpaper";
 import { loadFs, loadText, type Fs, type FsNode } from "../fsdata";
 import { esc, h, humanSize, baseName } from "../ui";
 import { visits } from "../stats";
@@ -444,6 +445,12 @@ export function mountTerminal(body: HTMLElement, onExit: () => void): TerminalHa
 
     echo: ({ args }) => ok([line(args.join(" "))]),
     clear: () => { out.replaceChildren(); return ok(); },
+    async blackhole({ args }) {
+      if (args.length) return fail("사용법: blackhole");
+      return await triggerBlackHole()
+        ? ok([line("블랙홀이 생성됐습니다.")])
+        : fail("blackhole: 별자리를 불러오지 못했습니다.");
+    },
     history: () => ok(history.map((c, i) => line(`${String(i + 1).padStart(5)}  ${c}`))),
     whoami: () => ok([line(USER)]),
     hostname: () => ok([line(HOST)]),
