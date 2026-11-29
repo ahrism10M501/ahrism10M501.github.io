@@ -59,10 +59,12 @@ Experienced in simulation-based robot learning with Isaac Sim and Isaac Lab, fro
 
 ### Real-Time Onomatopoeia-Based AR Captioning <span class="when">2025</span>
 
-*Team of four · YAMNet · YOLO · PyTorch · [Code](https://github.com/ahrism10M501/onomatopoeia_captioning)*
+*Team of four, Korea IT Academy · PyTorch · YOLOv8 · OpenCV · [Report](https://ahrism10m501.github.io/files/2025-onomatopoeia/onomatopoeia-ar-report.pdf) · [Code](https://github.com/ahrism10M501/onomatopoeia_captioning)*
 
-- Developed a captioning system that renders onomatopoeia at the location of each sound source by combining audio classification with object detection, to enrich video accessibility for deaf and hard-of-hearing viewers.
-- Being extended into a product through the 2026 Hanium ICT Mentoring program.
+- Proposed a captioning system for deaf and hard-of-hearing viewers that converts sounds into onomatopoeia and displays them as animated captions on the object producing the sound.
+- Built an onomatopoeia-labeled dataset from AI Hub image–sound data (9 kitchen-sound classes) by clustering OpenL3 audio embeddings with k-means.
+- Benchmarked a custom ResNet audio classifier against YAMNet (precision 94% vs. 89%) and YOLOv8 against SSD and a custom detector (mAP@0.5 94% vs. 42% and 17%), and integrated them into a real-time pipeline with VAD filtering and an OpenCV caption-animation library.
+- Analyzed failure modes in the final report (dataset mismatch, microphone dependence); the concept is being developed into a product through the 2026 Hanium ICT Mentoring program.
 
 ### Web Platforms <span class="when">2026</span>
 
