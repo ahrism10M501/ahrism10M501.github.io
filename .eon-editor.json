@@ -3,6 +3,8 @@
   "imagesDir": "public/images",
   "webImagePrefix": "/images",
   "useImageBuckets": false,
+  "imagePostFolders": true,
+  "imageMaxSide": 2000,
   "labelsFile": "src/data/labels.yml",
   "collections": [
     {
