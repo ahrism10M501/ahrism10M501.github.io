@@ -54,6 +54,8 @@
 
 ## 점검
 
+- [ ] Playwright 1.58 → 1.65 이상으로 올리고 CI 를 `ubuntu-latest`(26.04) 로 되돌리기 (지금은 `ubuntu-24.04` 고정)
+
 - [ ] 접근성 (axe), 키보드만으로 전부 쓸 수 있는지
 - [ ] Lighthouse 성능, 첫 화면 JS 크기
 - [ ] `notes/2026-nn1/` 의 YouTube 자막 파일 — 공개 저장소에 둘지 결정

@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.58 은 26.04 브라우저 설치를 지원하지 않는다
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -41,7 +41,7 @@ jobs:
   deploy:
     if: github.event_name != 'pull_request'
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.58 은 26.04 브라우저 설치를 지원하지 않는다
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
