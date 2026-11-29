@@ -10,55 +10,92 @@ links:
   email: l.all.means@gmail.com
 ---
 
-Electronic Engineering undergraduate at Kyonggi University and undergraduate researcher at RV LAB (Robotics and Vision Lab.), working on humanoid robots and reinforcement learning.
-I like to understand algorithms from the ground up and build things that actually run, from neural networks written in NumPy to photomasks, robot demos, and the tools my club and lab use every day.
+Undergraduate researcher in Electronic Engineering at Kyonggi University, focusing on physical AI for humanoid robots.
+Experienced in simulation-based robot learning with Isaac Sim and Isaac Lab, from motion retargeting and reinforcement learning to sim-to-sim validation, and in building research and engineering tools end to end with AI coding agents.
 
-**Interests** — Physical AI · Humanoids · Reinforcement Learning · Computer Vision · Edge AI
+**Research Interests** · Physical AI · Humanoid Robots · Reinforcement Learning · Imitation Learning · Computer Vision
 
 ## Education
 
-- **B.S. in Electronic Engineering**, School of Electronic Engineering, Kyonggi University · 2022.03 – present
+| Period | Degree | Institution |
+|---|---|---|
+| 2022.03 – Present | B.S. in Electronic Engineering | School of Electronic Engineering, Kyonggi University |
 
 ## Research Experience
 
-- **Undergraduate Researcher**, RV LAB (Robotics and Vision Lab.), Kyonggi University · 2026.05 – present
-  - Robot Team: humanoids and reinforcement learning (advisor: Prof. Minseong Choi)
-  - Taught a Unitree G1 humanoid a kick from human mocap: GMR retargeting, PPO motion tracking in Isaac Lab, sim-to-sim check in MuJoCo. [video](https://ahrism10m501.github.io/projects/g1-kick/)
-  - Ported unitree_rl_lab to Isaac Lab 3.0 / Isaac Sim 6; writing a step-by-step G1 training tutorial.
+### Undergraduate Researcher, RV LAB (Robotics and Vision Lab.) <span class="when">2026.05 – Present</span>
+
+*Kyonggi University · Robot Team · Advisor: Prof. Minseong Choi*
+
+- **Humanoid motion imitation.** Retargeted a human motion-capture kick to the Unitree G1 (29 DoF) with GMR, trained a motion-tracking policy with PPO across 4,096 parallel Isaac Lab environments, and validated it sim-to-sim in MuJoCo through Unitree's deployment state machine ([video](https://ahrism10m501.github.io/projects/g1-kick/)).
+- **Humanoid manipulation (in progress).** Conducting Isaac Lab-based research on language-instructed manipulation with the Unitree G1 and Dex3 hands.
+- **Research infrastructure.** Ported unitree_rl_lab to Isaac Lab 3.0 and Isaac Sim 6, authored a step-by-step G1 training tutorial for the team, and set up the laboratory's multi-repository project hub on GitHub.
 
 ## Leadership
 
-- **President**, EoN Academic Club, Dept. of Electronic Engineering, Kyonggi University · 2026.01 – present
-  - Leads a club of about 20 members working across AI, robotics, and semiconductor design.
-  - Organized the **2026 School of Electronic Engineering Year-End Showcase** (2026.11.24–25), hosted by EoN: 22 posters from 10 labs and clubs, live robot demos (Unitree Go2, SO-ARM101), and an [online exhibition](https://kyonggi-eon.github.io/news/2026/ee-exhibition-posters/).
-  - Ran seminars (layout design, idea contest), a cleanroom process practice, and industry visits (SEMICON Korea 2026, AI Summit Seoul 2026).
+### President, EoN Academic Club <span class="when">2026.01 – Present</span>
+
+*Department of Electronic Engineering, Kyonggi University · approx. 20 members*
+
+- Directed the **2026 School of Electronic Engineering Year-End Showcase** (Nov. 24–25, 2026), hosted by EoN: 22 posters from 10 laboratories and clubs, live robot demonstrations (Unitree Go2, SO-ARM101), and an [online exhibition](https://kyonggi-eon.github.io/news/2026/ee-exhibition-posters/).
+- Organized technical seminars (layout design, idea contest), a cleanroom process practicum, and industry visits (SEMICON Korea 2026, AI Summit Seoul 2026).
 
 ## Projects
 
-- **IGZO TFT Design, Simulation, and Fabrication** · EoN · 2026 · [report](https://kyonggi-eon.github.io/hw_2026/)
-  - Designed IGZO thin-film transistors, inverters, gate-misalignment test structures, and 1 µm-class devices in KLayout: 672 cells on one 25 × 25 mm photomask.
-  - Designed the process recipe, simulated the devices with DEVSIM/TCAD, and took part in hands-on fabrication.
-- **Real-time Onomatopoeia-based AR Captioning** · team of 4 · 2025 · [code](https://github.com/ahrism10M501/onomatopoeia_captioning)
-  - Places onomatopoeia captions on the object that makes each sound, combining audio classification (YAMNet) with object detection (YOLO), for deaf and hard-of-hearing viewers.
-  - Being developed into a product for the 2026 Hanium ICT mentoring program.
-- **EoN Club Website** · 2026 · [kyonggi-eon.github.io](https://kyonggi-eon.github.io/)
-  - Planned, designed, and built the club website (Jekyll, GitHub Pages) so that non-developers can publish by adding a Markdown file.
-- **RV LAB Website** · 2026 · [rvlab-univ.github.io](https://rvlab-univ.github.io/)
-  - Designed the lab website (Astro) around an object-detection theme: a home hero with detection boxes and confidence scores.
-- **Tools for my club and lab** · 2026
-  - [eon-editor](https://github.com/ahrism10M501/eon-editor): desktop Markdown editor for GitHub Pages sites that uses local Git credentials instead of stored tokens.
-  - [ppt-gener](https://github.com/ahrism10M501/ppt_gener_harness): presentation-generation harness for AI coding agents, including the RV LAB slide template.
-  - [This site](https://ahrism10m501.github.io/): a desktop-style static blog (Astro) with [study notes](https://ahrism10m501.github.io/posts/) on neural networks from scratch, ML, algorithms, and more.
+### Robot Manipulation in Isaac Lab, Capstone Design <span class="when">2026</span>
+
+*Doosan A0912 · Isaac Lab · Meta Quest 3*
+
+- Built Isaac Lab tasks for a Doosan A0912 arm, including pipette and wafer handling, Robotiq block picking, and Push-T with reinforcement-learning and visual imitation-learning baselines.
+- Developed a Meta Quest 3 XR teleoperation pipeline for demonstration collection.
+
+### IGZO TFT Design, Simulation, and Fabrication <span class="when">2026</span>
+
+*EoN team project · KLayout · DEVSIM/TCAD · [Report](https://kyonggi-eon.github.io/hw_2026/)*
+
+- Designed IGZO thin-film transistors, inverters, gate-misalignment test structures, and 1 µm-class devices on a single 25 × 25 mm photomask (672 cells).
+- Developed the process recipe, simulated device characteristics with DEVSIM/TCAD, and participated in hands-on fabrication.
+
+### Real-Time Onomatopoeia-Based AR Captioning <span class="when">2025</span>
+
+*Team of four · YAMNet · YOLO · PyTorch · [Code](https://github.com/ahrism10M501/onomatopoeia_captioning)*
+
+- Developed a captioning system that renders onomatopoeia at the location of each sound source by combining audio classification with object detection, to enrich video accessibility for deaf and hard-of-hearing viewers.
+- Being extended into a product through the 2026 Hanium ICT Mentoring program.
+
+### Web Platforms <span class="when">2026</span>
+
+| Project | Contribution | Stack |
+|---|---|---|
+| [EoN Club Website](https://kyonggi-eon.github.io/) | Planning, design, and development; Markdown-only publishing for non-developers | Jekyll, GitHub Pages |
+| [RV LAB Website](https://rvlab-univ.github.io/) | Visual design and an object-detection-themed home page | Astro |
+| [Personal Site](https://ahrism10m501.github.io/) | Desktop-style blog with study notes on neural networks, ML, and algorithms | Astro, Playwright |
+
+## AI-Assisted Development
+
+Uses Claude Code, OpenAI Codex, and Google Antigravity daily as core development tools, and builds agent tooling for research and club workflows.
+
+| Tool | Description |
+|---|---|
+| [ppt-gener](https://github.com/ahrism10M501/ppt_gener_harness) | Presentation-generation harness with agent skills for planning, slides, charts, animations, and posters, including the RV LAB template |
+| wiki-mcp | Local research knowledge base exposed to agents through an MCP server for search and source retrieval |
+| autopilot | Claude Code plugin that runs tests and an independent critic agent before an autonomous task is accepted |
+| issue-journal | Agent skill that records multi-repository laboratory work as linked GitHub issues |
+| [eon-editor](https://github.com/ahrism10M501/eon-editor) | Desktop Markdown editor for GitHub Pages sites that relies on local Git credentials instead of stored tokens |
 
 ## Certifications
 
-- **ADsP** (Advanced Data Analytics Semi-Professional), Korea Data Agency · 2025.06
-- **SQLD** (SQL Developer), Korea Data Agency · 2024.12
+| Certification | Issuer | Date |
+|---|---|---|
+| Advanced Data Analytics Semi-Professional (ADsP) | Korea Data Agency | 2025.06 |
+| SQL Developer (SQLD) | Korea Data Agency | 2024.12 |
 
 ## Skills
 
-- **Languages** — Python, C/C++, MATLAB, JavaScript/TypeScript
-- **AI** — PyTorch, NumPy, scikit-learn, YOLO; neural networks implemented from scratch
-- **Robotics** — Isaac Sim, Isaac Lab, MuJoCo, reinforcement learning (PPO, rsl_rl), motion retargeting (GMR)
-- **Hardware** — KLayout, DEVSIM/TCAD, Simulink, Arduino, digital logic design
-- **Tools** — Git, GitHub Actions, Docker, Astro, Jekyll
+| Area | Skills |
+|---|---|
+| Programming | Python, C/C++, MATLAB, JavaScript/TypeScript |
+| Robot Learning | Isaac Sim, Isaac Lab, MuJoCo, reinforcement learning (PPO, rsl_rl), imitation learning, motion retargeting (GMR) |
+| AI and Vision | PyTorch, NumPy, scikit-learn, YOLO |
+| Hardware | KLayout, DEVSIM/TCAD, Simulink, Arduino, digital logic design |
+| Tools | Claude Code, Codex, Antigravity, Git, GitHub Actions, Docker |

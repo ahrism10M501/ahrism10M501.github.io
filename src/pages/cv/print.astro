@@ -36,6 +36,15 @@ const label = (k: string, v: string) => (k === "email" ? v : v.replace(/^https?:
       li { margin: 0 0 1.2mm; break-inside: avoid; }
       strong { color: #000; }
       a { color: #4a62ff; }
+      h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; margin: 4.5mm 0 0.6mm; font-size: 10.8pt; color: #000; break-after: avoid; }
+      h3 .when { flex: none; font-size: 9.5pt; font-weight: 500; color: #555; }
+      h3 + p { margin: 0 0 1.5mm; font-size: 9.5pt; color: #555; }
+      h3 + p em { font-style: normal; }
+      table { width: 100%; border-collapse: collapse; margin: 0 0 3mm; font-size: 9.6pt; line-height: 1.5; }
+      tr { break-inside: avoid; }
+      th, td { text-align: left; vertical-align: top; padding: 1.3mm 2.5mm 1.3mm 0; border-bottom: 0.6px solid #d6d6d6; }
+      th { font-weight: 600; color: #4a62ff; border-bottom: 1px solid #4a62ff; }
+      td:first-child { white-space: nowrap; font-weight: 500; }
       @media screen { body { background: #e9e9e9; padding: 12mm 0; } main { background: #fff; padding: 18mm 16mm; box-shadow: 0 2px 12px rgba(0,0,0,.15); } }
     </style>
   </head>
