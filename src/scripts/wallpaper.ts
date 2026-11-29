@@ -1,10 +1,20 @@
 // 배경화면: 글 사이 연결 그래프가 천천히 돌고 숨 쉰다.
 // 탐색기에서 파일 위에 올리면(shell:hover-node) 그 글과 이웃이 빛난다.
+// 설정: 배경화면 graph | gradient | solid, 움직임 줄이기, 강조색·테마를 따라 색이 바뀐다.
 import type { GraphData } from "../lib/graph";
+import { getSettings, onSettings, reducedMotion, resolvedTheme } from "./settings";
 
-const MAGENTA = [220, 0, 201];
-const BLUE = [74, 98, 255];
-const VIOLET = [168, 120, 255];
+type RGB = [number, number, number];
+const VIOLET: RGB = [168, 120, 255];
+
+function cssColor(name: string): RGB {
+  const probe = document.createElement("span");
+  probe.style.color = `var(${name})`;
+  document.body.append(probe);
+  const m = getComputedStyle(probe).color.match(/\d+(\.\d+)?/g) ?? ["220", "0", "201"];
+  probe.remove();
+  return [Number(m[0]), Number(m[1]), Number(m[2])];
+}
 
 interface P { x: number; y: number; z: number; deg: number; phase: number; glow: number }
 
@@ -27,10 +37,14 @@ export function initWallpaper() {
   window.addEventListener("shell:hover-node", (e) => {
     const id = (e as CustomEvent<string | null>).detail;
     focus = id ? (indexOf.get(id) ?? -1) : -1;
-    if (reduced) draw(lastT);
+    if (reduced && enabled) settleGlow();
   });
 
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let reduced = reducedMotion();
+  let enabled = getSettings().wallpaper === "graph";
+  let ACCENT = cssColor("--accent");
+  let ACCENT2 = cssColor("--accent-2");
+  let LABEL: RGB = resolvedTheme() === "light" ? [20, 22, 28] : [237, 237, 237];
   let w = 0, h = 0, cx = 0, cy = 0, radius = 0, dpr = 1;
   const resize = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -43,7 +57,7 @@ export function initWallpaper() {
     cx = desk ? desk.left + desk.width / 2 : w / 2;
     cy = desk ? desk.top + desk.height / 2 : h / 2;
     radius = Math.min(desk?.width ?? w, desk?.height ?? h) * 0.4;
-    if (reduced) draw(lastT);
+    if (reduced && enabled) draw(lastT);
   };
   window.addEventListener("resize", resize);
 
@@ -75,7 +89,7 @@ export function initWallpaper() {
     for (const [a, b, wgt] of graph.edges) {
       const pa = projected[a], pb = projected[b];
       const lit = Math.max(pts[a].glow, pts[b].glow) * (focus === a || focus === b ? 1 : 0.3);
-      const col = lit > 0.05 ? MAGENTA : BLUE;
+      const col = lit > 0.05 ? ACCENT : ACCENT2;
       const alpha = (0.07 + 0.22 * wgt) * base + lit * 0.5;
       ctx!.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},${alpha})`;
       ctx!.lineWidth = 0.6 + wgt * 1.2 + lit;
@@ -89,7 +103,7 @@ export function initWallpaper() {
       const p = pts[i], q = projected[i];
       const pulse = 1 + 0.18 * Math.sin(t * 0.9 + p.phase);
       const r = (2 + Math.sqrt(p.deg) * 1.3) * q.s * pulse * (1 + p.glow * 0.8);
-      const col = n.kind === "twinkle" ? VIOLET : MAGENTA;
+      const col = n.kind === "twinkle" ? VIOLET : ACCENT;
       const alpha = Math.min(1, (0.28 + 0.2 * breath) * q.s + p.glow * 0.6);
       if (p.glow > 0.05) {
         ctx!.shadowColor = `rgba(${col[0]},${col[1]},${col[2]},${p.glow})`;
@@ -102,23 +116,45 @@ export function initWallpaper() {
       ctx!.shadowBlur = 0;
       if (p.glow > 0.4 && i === focus) {
         ctx!.font = "500 12px Pretendard Variable, system-ui, sans-serif";
-        ctx!.fillStyle = `rgba(237,237,237,${p.glow * 0.9})`;
+        ctx!.fillStyle = `rgba(${LABEL[0]},${LABEL[1]},${LABEL[2]},${p.glow * 0.9})`;
         ctx!.fillText(n.title, q.x + r + 6, q.y + 4);
       }
     });
   }
 
-  resize();
-  if (reduced) {
-    draw(0);
-    return;
+  // 움직임을 줄였을 때: 강조 변화만 몇 프레임 그려서 멈춘다
+  function settleGlow(frames = 24) {
+    if (frames <= 0) return;
+    draw(lastT);
+    requestAnimationFrame(() => settleGlow(frames - 1));
   }
+
+  let raf = 0;
   const start = performance.now();
   const frame = (now: number) => {
     draw((now - start) / 1000);
-    requestAnimationFrame(frame); // 탭이 숨겨지면 브라우저가 알아서 멈춘다
+    raf = requestAnimationFrame(frame); // 탭이 숨겨지면 브라우저가 알아서 멈춘다
   };
-  requestAnimationFrame(frame);
+  const run = () => {
+    cancelAnimationFrame(raf);
+    if (!enabled) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+    resize();
+    if (reduced) draw(lastT);
+    else raf = requestAnimationFrame(frame);
+  };
+  onSettings((s) => {
+    reduced = reducedMotion(s);
+    enabled = s.wallpaper === "graph";
+    ACCENT = cssColor("--accent");
+    ACCENT2 = cssColor("--accent-2");
+    LABEL = resolvedTheme(s) === "light" ? [20, 22, 28] : [237, 237, 237];
+    run();
+  });
+  run();
 }
 
 // 작은 그래프라 시작할 때 힘 기반 배치를 한 번 돌린다. 결과는 [-1, 1] 범위.

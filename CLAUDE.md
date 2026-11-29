@@ -24,9 +24,15 @@ npx astro check       # 타입 검사 (0 errors 유지)
 - 콘텐츠 폴더 구조는 eon-editor(`.eon-editor.json`)와 맞춰져 있다. 경로를 바꾸면 그쪽 설정도 같이.
 - 예전 주소는 `src/data/legacy.mjs`. 공개된 글의 슬러그를 바꾸면 여기에 추가한다.
 
-## 색
+## 색 · 테마
 
-배경 `#0a0a0a` · 카드 `#111111` · 테두리 `#1e1e1e` · magenta `#dc00c9` · blue `#4a62ff` · 본문 `#cccccc` · 흐린 글씨 `#8a8a8a`
+- 색은 `src/styles/theme.css` 토큰(`--surface-*`, `--text`, `--accent` …)만 쓴다. 새 CSS에 hex를 직접 쓰지 말 것 — 라이트·고대비 테마가 깨진다.
+- 테마는 `<html data-theme|data-accent|data-wallpaper|data-text|data-motion>`. 깜빡임 방지 인라인 스크립트(`src/lib/head-scripts.ts`)와 `src/scripts/settings.ts`가 같은 규칙을 쓴다.
+- 브랜드 기본값: 배경 `#0a0a0a` · magenta `#dc00c9` · blue `#4a62ff` · 본문 `#cccccc`
+
+## 통계
+
+GoatCounter(`ahrism`). 첫 페이지는 count.js가, 창을 열거나 폴더를 옮길 때는 `countView`가 센다(포커스 전환은 안 셈). 테스트는 GoatCounter 요청을 흉내 낸다 (`tests/browser/menus.spec.cjs`).
 
 ## 배포
 

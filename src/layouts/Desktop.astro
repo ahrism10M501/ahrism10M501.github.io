@@ -1,7 +1,9 @@
 ---
+import "../styles/theme.css";
 import "../styles/desktop.css";
 import "../styles/windows.css";
 import "../styles/apps.css";
+import "../styles/menus.css";
 import "katex/dist/katex.min.css";
 import TopBar from "../components/TopBar.astro";
 import Dock from "../components/Dock.astro";
@@ -11,6 +13,8 @@ import Window from "../components/Window.astro";
 import Icon from "../components/Icon.astro";
 import { getVfs } from "../lib/vfs";
 import { getWallpaperGraph } from "../lib/graph";
+import { APPLY_INLINE, BOOT_INLINE } from "../lib/head-scripts";
+import { SITE } from "../data/site";
 
 interface Props { title?: string; description?: string }
 const { title = "ahrism", description = "Ahrism의 블로그 · Twinkle · 프로젝트 · CV" } = Astro.props;
@@ -19,6 +23,10 @@ const graph = await getWallpaperGraph();
 const CLIENT_ICONS = [
   "file", "file-text", "file-code", "image", "square-terminal", "chevron-left", "chevron-right",
   "zoom-in", "zoom-out", "scan", "ratio", "external-link", "download", "panel-left",
+  // 상단바 메뉴·개요·설정 앱
+  "settings", "sun", "moon", "sun-moon", "contrast", "lock", "rotate-ccw", "log-out", "bell", "bell-off",
+  "palette", "accessibility", "chart-column", "keyboard", "info", "search", "x", "check", "panel-right",
+  "folder", "notebook-text", "sticky-note", "rocket",
 ];
 ---
 <!doctype html>
@@ -26,7 +34,8 @@ const CLIENT_ICONS = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
+    <script is:inline set:html={APPLY_INLINE + BOOT_INLINE} />
     <meta name="theme-color" content="#0a0a0a" />
     <link rel="icon" href="/assets/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
@@ -36,6 +45,8 @@ const CLIENT_ICONS = [
     <meta name="description" content={description} />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <!-- 방문 통계 (쿠키 없음). localhost 는 세지 않는다. 창을 열 때 세는 건 src/scripts/stats.ts -->
+    <script is:inline async data-goatcounter={`https://${SITE.goatcounter}.goatcounter.com/count`} src="//gc.zgo.at/count.js"></script>
   </head>
   <body>
     <canvas class="wallpaper" id="wallpaper" aria-hidden="true"></canvas>

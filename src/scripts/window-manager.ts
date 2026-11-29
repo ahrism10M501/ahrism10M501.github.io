@@ -1,13 +1,15 @@
 // 창 관리자: 열기 · 포커스 · 끌기 · 크기 조절 · 최소화/최대화/닫기 · 화면 가장자리 스냅 · 주소 연결.
 // 창 내용은 그 경로의 정적 페이지를 받아 와 .window 만 떼어 쓴다 (서버가 그린 HTML 그대로).
-import { isNarrow, toast, type OpenRequest } from "./bus";
+import { isNarrow, reducedMotion, toast, type OpenRequest } from "./bus";
 import { icon, baseName, dirName } from "./ui";
 import { initEditors } from "./apps/editor";
 import { mountImageViewer, type AppContext } from "./apps/image";
 import { mountTextViewer } from "./apps/text";
 import { mountPdfViewer } from "./apps/pdf";
 import { mountTerminal } from "./apps/terminal";
+import { mountSettings } from "./apps/settings-app";
 import { legacyTwinkleHashes } from "../data/legacy.mjs";
+import { countView } from "./stats";
 
 // 페이지 없이 브라우저에서 바로 만드는 창
 const CLIENT_APPS: Record<string, { app: string; icon: string; w: number; h: number }> = {
@@ -62,7 +64,7 @@ export function initWindowManager() {
   let z = 10;
   let uid = 0;
   let cascade = 0;
-  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = () => reducedMotion();
 
   const preview = document.createElement("div");
   preview.className = "snap-preview";
@@ -126,6 +128,8 @@ export function initWindowManager() {
     if (mode === "none" || location.pathname === url) return;
     const state = { path: win?.path ?? null, url };
     mode === "push" ? history.pushState(state, "", url) : history.replaceState(state, "", url);
+    // 창을 새로 열거나 폴더를 옮겼을 때만 센다 (포커스만 바뀐 건 세지 않는다)
+    if (mode === "push" && win) countView(url, document.title);
   }
 
   // ── 포커스 ──
@@ -400,6 +404,7 @@ export function initWindowManager() {
     const existing = wins.find((w) => w.path === req.path);
     if (existing) return focus(existing, mode === "push" ? "push" : "none");
     if (req.path === "app:terminal") return openTerminal();
+    if (req.path === "app:settings") return openSettings();
     const kind = req.kind ?? kindOf(req.path);
     if (kind && CLIENT_APPS[kind]) return openClientApp(req, kind);
 
@@ -488,6 +493,11 @@ export function initWindowManager() {
     } else {
       mountTextViewer(ctx, { path: req.path, url, size });
     }
+  }
+
+  function openSettings() {
+    const win = createWindow({ path: "app:settings", title: "설정", iconName: "settings", app: "settings", w: 860, h: 600 });
+    mountSettings(win.el.querySelector<HTMLElement>(".window-body")!);
   }
 
   function openTerminal() {
@@ -670,5 +680,16 @@ export function initWindowManager() {
     if (a) fetchPage(new URL(a.href).pathname).catch(() => {});
   });
 
-  return { open, focused };
+  return {
+    open,
+    focused,
+    /** 보이는 창들 (개요 화면용), 앞에 있는 것부터 */
+    visibleWindows: () =>
+      wins.filter((w) => !w.minimized).sort((a, b) => +b.el.style.zIndex - +a.el.style.zIndex).map((w) => ({ el: w.el, title: w.title })),
+    focusElement(el: HTMLElement) {
+      const w = wins.find((x) => x.el === el);
+      if (w) focus(w);
+    },
+  };
 }
+export type WindowManager = ReturnType<typeof initWindowManager>;

@@ -4,6 +4,7 @@
 import { openPath } from "../bus";
 import { loadFs, loadText, type Fs, type FsNode } from "../fsdata";
 import { esc, h, humanSize, baseName } from "../ui";
+import { visits } from "../stats";
 
 interface Out { text: string; html?: string }
 type Result = { out: Out[]; err: string[] };
@@ -437,6 +438,7 @@ export function mountTerminal(body: HTMLElement, onExit: () => void): TerminalHa
       const count = (prefix: string, kind?: string) =>
         fs.all.filter((n) => n.t === "f" && n.p.startsWith(prefix) && (!kind || n.k === kind)).length;
       const up = Math.round((Date.now() - started) / 1000);
+      const visitors = await Promise.race([visits("TOTAL"), new Promise<null>((r) => setTimeout(() => r(null), 1500))]);
       const logo = [
         "   ▄▄▄▄▄▄▄   ",
         "  █▀     ▀█  ",
@@ -454,6 +456,7 @@ export function mountTerminal(body: HTMLElement, onExit: () => void): TerminalHa
         ["Twinkle", `${count("~/twinkle")}개`],
         ["Projects", `${count("~/projects")}개`],
         ["Uptime", `${Math.floor(up / 60)}분 ${up % 60}초`],
+        ...(visitors === null ? [] : [["Visitors", `${visitors.toLocaleString("ko-KR")}명`] as [string, string]]),
         ["Theme", "magenta #dc00c9 · blue #4a62ff"],
         ["GitHub", "github.com/ahrism10M501"],
       ];

@@ -1,15 +1,25 @@
+import { initSettings } from "./settings";
 import { initClock } from "./clock";
 import { initExplorer } from "./explorer";
 import { initDesktopIcons } from "./desktop-icons";
 import { initWallpaper } from "./wallpaper";
 import { initWindowManager } from "./window-manager";
+import { initQuickSettings } from "./quick-settings";
+import { initClockMenu } from "./clock-menu";
+import { initOverview } from "./overview";
+import { finishBoot } from "./session";
 import { openPath } from "./bus";
 
+initSettings();
 initClock();
 initWallpaper();
 initDesktopIcons();
 initExplorer();
-initWindowManager();
+const wm = initWindowManager();
+initQuickSettings();
+initOverview(wm);
+initClockMenu();
+finishBoot();
 
 document.querySelectorAll<HTMLElement>('[data-action="show-desktop"]').forEach((b) =>
   b.addEventListener("click", () => window.dispatchEvent(new CustomEvent("shell:show-desktop"))),

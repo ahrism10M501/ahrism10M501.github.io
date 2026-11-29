@@ -15,16 +15,23 @@ export function hoverNode(id: string | null) {
   window.dispatchEvent(new CustomEvent<string | null>("shell:hover-node", { detail: id }));
 }
 
-export function toast(title: string, detail?: string, ms = 2600) {
+export function toast(title: string, detail?: string, ms = 2600, onClick?: () => void) {
   const region = document.getElementById("toasts");
   if (!region) return;
-  const el = document.createElement("div");
+  const el = document.createElement(onClick ? "button" : "div");
   el.className = "toast";
   el.textContent = title;
   if (detail) {
     const small = document.createElement("small");
     small.textContent = detail;
     el.append(small);
+  }
+  if (onClick) {
+    (el as HTMLButtonElement).type = "button";
+    el.addEventListener("click", () => {
+      el.remove();
+      onClick();
+    });
   }
   region.append(el);
   setTimeout(() => el.remove(), ms);
@@ -49,3 +56,4 @@ export const store = {
 };
 
 export const isNarrow = () => window.matchMedia("(max-width: 767px)").matches;
+export { reducedMotion } from "./settings";

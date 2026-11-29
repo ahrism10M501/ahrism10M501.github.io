@@ -5,7 +5,7 @@ test.use({ viewport: { width: 1440, height: 900 } });
 function collectErrors(page) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
+  page.on('response', (r) => r.status() >= 400 && r.url().startsWith('http://127.0.0.1') && errors.push(`${r.status()} ${r.url()}`));
   return errors;
 }
 

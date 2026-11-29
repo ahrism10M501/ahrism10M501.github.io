@@ -4,7 +4,9 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { codeToHtml } from "shiki";
 
-export const SHIKI_THEME = "github-dark-default";
+// 다크 색을 기본으로 박고 라이트 색은 --shiki-light 변수로 (src/styles/theme.css)
+export const SHIKI_THEMES = { dark: "github-dark-default", light: "github-light-default" } as const;
+const SHIKI_OPTS = { themes: SHIKI_THEMES, defaultColor: "dark" } as const;
 
 let processor: ReturnType<typeof createMarkdownProcessor> | undefined;
 
@@ -12,7 +14,7 @@ export async function renderMarkdown(md: string): Promise<string> {
   processor ??= createMarkdownProcessor({
     remarkPlugins: [remarkMath],
     rehypePlugins: [rehypeKatex],
-    shikiConfig: { theme: SHIKI_THEME },
+    shikiConfig: SHIKI_OPTS,
   });
   const { code } = await (await processor).render(md);
   return code;
@@ -21,8 +23,8 @@ export async function renderMarkdown(md: string): Promise<string> {
 /** 원문 보기용: 줄마다 <span class="line"> 이 붙은 Shiki HTML */
 export async function highlight(code: string, lang: string): Promise<string> {
   try {
-    return await codeToHtml(code, { lang, theme: SHIKI_THEME });
+    return await codeToHtml(code, { lang, ...SHIKI_OPTS });
   } catch {
-    return await codeToHtml(code, { lang: "text", theme: SHIKI_THEME });
+    return await codeToHtml(code, { lang: "text", ...SHIKI_OPTS });
   }
 }

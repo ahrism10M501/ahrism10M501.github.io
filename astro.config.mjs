@@ -16,6 +16,7 @@ export default defineConfig({
       remarkPlugins: [remarkMath],
       rehypePlugins: [rehypeKatex],
     }),
-    shikiConfig: { theme: "github-dark-default" },
+    // 다크 색이 기본, 라이트 테마는 --shiki-light 변수로 (src/styles/theme.css)
+    shikiConfig: { themes: { dark: "github-dark-default", light: "github-light-default" }, defaultColor: "dark" },
   },
 });

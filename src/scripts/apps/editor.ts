@@ -1,5 +1,6 @@
 // Editor 앱: Source / Split / Preview 전환, Split에서 두 칸 스크롤 맞추기.
 // 창이 좁으면(760px 미만) Split이라도 미리보기만 보인다.
+import { visits } from "../stats";
 const LABEL: Record<string, string> = { source: "Source", split: "Split", preview: "Preview" };
 const NARROW = 760;
 
@@ -59,4 +60,18 @@ function initEditor(ed: HTMLElement) {
   prev.addEventListener("scroll", sync(prev, src), { passive: true });
 
   setMode(ed.dataset.mode || "split");
+
+  // 이 글 방문자 수 (GoatCounter 공개 카운터가 켜져 있을 때만)
+  const url = ed.closest<HTMLElement>(".window")?.dataset.url;
+  if (url) {
+    const views = document.createElement("span");
+    views.className = "editor-views";
+    views.hidden = true;
+    status.before(views);
+    visits(url).then((n) => {
+      if (n === null) return;
+      views.textContent = `방문자 ${n.toLocaleString("ko-KR")}명`;
+      views.hidden = false;
+    });
+  }
 }

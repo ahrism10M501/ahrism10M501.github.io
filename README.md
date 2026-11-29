@@ -53,6 +53,14 @@ Files 창 아래에 보일 소개글.
 
 연도 폴더(`2026/`)는 README가 없어도 앞면에 연도가 찍힙니다.
 
+## 설정 · 통계
+
+- 상단바 오른쪽(빠른 설정)과 독의 **설정** 앱에서 테마(시스템·다크·라이트·고대비), 강조색, 배경화면, 글자 크기, 움직임을 바꿉니다. 값은 방문자 브라우저의 localStorage(`ahrism:settings`)에만 있습니다.
+- 상단바 시계를 누르면 **알림**(지난 방문 뒤로 새로 올라온 글)과 달력이 나옵니다. "지난 방문"도 브라우저마다 따로 기억합니다.
+- 방문 통계는 [GoatCounter](https://ahrism.goatcounter.com)(쿠키 없음)로 셉니다. 창을 열 때마다 그 주소를 셉니다 (`src/scripts/stats.ts`).
+  - 사이트에 방문자 수를 띄우려면 GoatCounter 설정에서 **Allow adding visitor counts on your website** 를 켜야 합니다.
+  - 내 방문을 빼려면 설정 앱 → 통계·개인정보 → "이 브라우저의 방문은 세지 않기".
+
 ## 구조
 
 ```
@@ -63,8 +71,8 @@ src/
   pages/              [...path].astro = 모든 폴더·파일 창 페이지, fs.json, 404, cv/print
   components/         셸(TopBar·Dock·Explorer·DesktopIcons), Window, 앱 뷰
   scripts/            브라우저 코드: 창 관리자, 탐색기, 배경 그래프, apps/*
-  styles/             desktop.css · windows.css · apps.css
-  data/               labels.yml (eon-editor 분류), legacy.mjs (예전 주소)
+  styles/             theme.css(색 토큰·테마) · desktop · windows · apps · menus
+  data/               labels.yml (eon-editor 분류), legacy.mjs (예전 주소), site.ts (GoatCounter 코드 등)
 scripts/cv-pdf.mjs    빌드 뒤 cv.pdf 생성
 tests/browser/        Playwright
 ```
