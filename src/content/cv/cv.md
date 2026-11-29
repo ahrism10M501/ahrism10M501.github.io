@@ -17,9 +17,10 @@ Experienced in simulation-based robot learning with Isaac Sim and Isaac Lab, fro
 
 ## Education
 
-| Period | Degree | Institution |
+| Period | Program | Institution |
 |---|---|---|
 | 2022.03 – Present | B.S. in Electronic Engineering | School of Electronic Engineering, Kyonggi University |
+| 2024.10 – 2025.07 | Computer Vision AI Practical Project Course | Korea IT Academy, Gangnam Yeoksam |
 
 ## Research Experience
 
@@ -59,7 +60,7 @@ Experienced in simulation-based robot learning with Isaac Sim and Isaac Lab, fro
 
 ### Real-Time Onomatopoeia-Based AR Captioning <span class="when">2025</span>
 
-*Team of four, Korea IT Academy · PyTorch · YOLOv8 · OpenCV · [Report](https://ahrism10m501.github.io/files/2025-onomatopoeia/onomatopoeia-ar-report.pdf) · [Code](https://github.com/ahrism10M501/onomatopoeia_captioning)*
+*Capstone of the Computer Vision AI course at Korea IT Academy · Team of four · PyTorch · YOLOv8 · OpenCV · [Report](https://ahrism10m501.github.io/files/2025-onomatopoeia/onomatopoeia-ar-report.pdf) · [Code](https://github.com/ahrism10M501/onomatopoeia_captioning)*
 
 - Proposed a captioning system for deaf and hard-of-hearing viewers that converts sounds into onomatopoeia and displays them as animated captions on the object producing the sound.
 - Built an onomatopoeia-labeled dataset from AI Hub image–sound data (9 kitchen-sound classes) by clustering OpenL3 audio embeddings with k-means.
