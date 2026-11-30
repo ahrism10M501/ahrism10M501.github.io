@@ -3,7 +3,7 @@ title: "음성 및 영상 인식을 활용한 실시간 의성어 기반 증강 
 summary: "소리를 분류해 의성어로 바꾸고, 그 소리를 내는 물체 위치에 움직이는 자막으로 띄우는 시스템. 청각 장애인의 영상 시청을 돕기 위한 4인 팀 프로젝트입니다."
 repo: ahrism10M501/onomatopoeia_captioning
 image: /images/projects/onomatopoeia-captioning/run.jpg
-tags: [Python, PyTorch, YOLO, OpenCV, 오디오 분류, 접근성]
+tags: [딥러닝, 오디오 분류, 접근성]
 status: done
 year: 2025
 featured: true

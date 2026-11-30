@@ -3,7 +3,7 @@ title: "디자인 패턴은 왜 필요할까"
 category: programming
 folder: "디자인 패턴"
 order: 0
-tags: [디자인 패턴, 객체지향, Python]
+tags: [디자인 패턴, Python]
 summary: "디자인 패턴 시리즈의 첫 글. 패턴을 배우는 이유와 세 갈래 분류, 그 바탕이 되는 인터페이스라는 개념을 정리했습니다"
 ---
 

@@ -3,7 +3,7 @@ title: "밑바닥부터 신경망 5 - 최적화와 역전파"
 category: ai
 folder: "밑바닥부터 신경망"
 order: 5
-tags: [딥러닝, 신경망, numpy, python, 경사하강법, 역전파, 밑바닥부터-신경망]
+tags: [딥러닝, NumPy, Python]
 summary: "SGD와 Momentum 옵티마이저를 만들고, 그 옵티마이저가 쓰는 기울기를 구하는 역전파와 Chain Rule을 살펴봅니다."
 ---
 

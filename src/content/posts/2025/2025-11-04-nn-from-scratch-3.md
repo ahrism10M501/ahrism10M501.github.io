@@ -3,7 +3,7 @@ title: "밑바닥부터 신경망 3 - 데이터 만들기와 Softmax"
 category: ai
 folder: "밑바닥부터 신경망"
 order: 3
-tags: [딥러닝, 신경망, numpy, python, softmax, 밑바닥부터-신경망]
+tags: [딥러닝, NumPy, Python]
 summary: "나선형 데이터를 만들어 지금까지 만든 신경망에 넣어 보고, 출력을 확률로 바꾸는 Softmax를 구현합니다."
 ---
 

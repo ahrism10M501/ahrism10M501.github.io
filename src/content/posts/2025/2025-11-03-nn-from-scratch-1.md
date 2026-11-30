@@ -3,7 +3,7 @@ title: "밑바닥부터 신경망 1 - 가중치, 편향, 내적, 배치"
 category: ai
 folder: "밑바닥부터 신경망"
 order: 1
-tags: [딥러닝, 신경망, numpy, python, 내적, 밑바닥부터-신경망]
+tags: [딥러닝, NumPy, Python]
 summary: "프레임워크 없이 NumPy로 신경망을 만들어 보는 시리즈의 첫 글. 개발 환경부터 뉴런 한 층의 계산, shape, 내적, 배치까지 정리했습니다."
 ---
 

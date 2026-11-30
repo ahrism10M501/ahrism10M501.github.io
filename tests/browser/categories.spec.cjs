@@ -25,12 +25,15 @@ test('a series folder lists posts in order and the post links to prev/next', asy
   await expect(page).toHaveURL(/\/posts\/2025\/nn-from-scratch-4\/$/);
 });
 
-test('tags: aliases merge, #tag search, tag links and the tags command', async ({ page }) => {
+test('tags: grouped topics, search and tag links', async ({ page }) => {
   await page.goto('./tags/');
   const names = await page.locator('.window .files-name').allTextContents();
   expect(names).toContain('Python');
   expect(names).not.toContain('python'); // src/data/tags.yml 로 합쳐짐
   expect(names).not.toContain('파이썬');
+  expect(names).toContain('네트워크');
+  expect(names).not.toContain('소켓');
+  expect(names).not.toContain('밑바닥부터-신경망');
 
   await page.goto('./posts/2026/nn1/');
   await page.locator('.window .doc-tag', { hasText: '#딥러닝' }).click();
@@ -38,7 +41,7 @@ test('tags: aliases merge, #tag search, tag links and the tags command', async (
 
   const toggle = page.locator('.topbar [data-action="toggle-explorer"]');
   await toggle.click();
-  await page.locator('.explorer-search input').fill('#소켓');
+  await page.locator('.explorer-search input').fill('#네트워크');
   await expect(page.locator('#explorer .tree-item.is-match')).toHaveCount(3);
   await toggle.click();
 

@@ -1,7 +1,7 @@
 ---
 title: "파이썬은 어떤 언어인가"
 category: programming
-tags: [Python, 인터프리터, GIL, CPython]
+tags: [Python]
 summary: "파이썬의 설계 철학, 인터프리터와 동적 타이핑, GIL, 성능 개선 방법과 생태계를 정리했습니다"
 ---
 

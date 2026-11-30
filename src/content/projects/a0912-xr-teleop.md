@@ -2,7 +2,7 @@
 title: "두산 A0912 XR 텔레오퍼레이션"
 summary: "캡스톤 디자인 프로젝트. Isaac Sim과 Meta Quest 3를 연동해 두산 A0912 로봇 팔을 손으로 조종하고, 시뮬레이션의 움직임을 실제 팔과 그리퍼에 그대로 옮겼습니다."
 image: /images/projects/a0912-xr-teleop/a0912-xr-teleop.jpg
-tags: [Isaac Lab, Isaac Sim, Meta Quest 3, XR, 텔레오퍼레이션, 두산 로보틱스, ROS 2]
+tags: [로봇 시뮬레이션, 텔레오퍼레이션, ROS 2]
 status: done
 year: 2026
 featured: true

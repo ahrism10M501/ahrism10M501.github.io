@@ -3,7 +3,7 @@ title: "Python으로 만들어보는 프로젝트 0 - 환경 설정"
 category: programming
 folder: "Python 프로젝트"
 order: 0
-tags: [python, vscode, jupyter, 가상환경]
+tags: [Python]
 summary: "강의 소개와 로드맵, VS Code·가상환경·주피터 노트북 준비하기"
 ---
 

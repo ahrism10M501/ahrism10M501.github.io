@@ -4,7 +4,7 @@ summary: "경기대학교 전자공학부 Robotics and Vision Lab. 홈페이지�
 repo: rvlab-univ/rvlab-univ.github.io
 site: https://rvlab-univ.github.io/
 image: /images/projects/rvlab-website/home.png
-tags: [Astro, GitHub Pages, 웹, 디자인, 연구실]
+tags: [웹, GitHub Pages]
 status: active
 year: 2026
 featured: true

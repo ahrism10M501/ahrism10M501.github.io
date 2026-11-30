@@ -3,7 +3,7 @@ title: "디자인 패턴 4 - 빌더(Builder)"
 category: programming
 folder: "디자인 패턴"
 order: 4
-tags: [디자인 패턴, 생성 패턴, 빌더, Python]
+tags: [디자인 패턴, Python]
 summary: "설정값이 많은 복잡한 객체를 단계별로 만들어 가는 빌더 패턴을 메서드 체이닝으로 구현했습니다"
 ---
 

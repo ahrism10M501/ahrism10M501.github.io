@@ -1,7 +1,7 @@
 ---
 title: "Simulink 기초 - 블록으로 신호 만들고 다뤄 보기"
 category: robotics
-tags: [Simulink, MATLAB, 시뮬레이션, 신호처리]
+tags: [MATLAB, 시뮬레이션]
 summary: "사인파, 정류기, 샘플링, MUX/DEMUX까지 Simulink 기본 블록을 따라 만들어 본 기록"
 ---
 

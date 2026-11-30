@@ -3,7 +3,7 @@ title: "조용히, 더 크게 — 2026 한이음 드림업"
 summary: "주변의 환경음을 기기 안에서 분류하고 방향을 찾아, 5인치 화면에 의성어로 보여 주는 디스플레이 일체형 청각 보조기기. 팀장을 맡아 소리 인식 모델, 방향 추정, Jetson 배포를 만들었습니다."
 site: https://www.hanium.or.kr/portal/index.do
 image: /images/projects/hanium-2026/device.jpg
-tags: [한이음드림업, Jetson, 오디오 분류, 음원 방향 추정, 지식 증류, FastAPI, 접근성]
+tags: [딥러닝, 오디오 분류, 접근성]
 status: done
 year: 2026
 featured: true

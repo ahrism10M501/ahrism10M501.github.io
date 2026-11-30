@@ -2,7 +2,7 @@
 title: "Big-O 표기법 - 알고리즘을 분석적으로 비교하기"
 category: cs
 folder: "알고리즘"
-tags: [알고리즘, 시간복잡도, Big-O]
+tags: [알고리즘]
 summary: "실행 시간을 재지 않고 비교 횟수로 알고리즘의 성능을 나타내는 Big-O 표기법을 정리했습니다"
 ---
 

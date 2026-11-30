@@ -2,7 +2,7 @@
 title: "강화학습으로 Unitree G1 발차기 학습"
 summary: "사람의 발차기 모션 캡처를 휴머노이드 G1에 옮기고, Isaac Lab에서 강화학습으로 따라 하게 만든 뒤 MuJoCo에서 확인했습니다."
 image: /images/projects/g1-kick/g1-kick.png
-tags: [Isaac Lab, Isaac Sim, 강화학습, 휴머노이드, Unitree G1, MuJoCo]
+tags: [로봇 시뮬레이션, 강화학습, 휴머노이드]
 status: done
 year: 2026
 featured: true

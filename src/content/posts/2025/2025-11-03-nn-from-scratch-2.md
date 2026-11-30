@@ -3,7 +3,7 @@ title: "밑바닥부터 신경망 2 - 다층 신경망과 활성화 함수"
 category: ai
 folder: "밑바닥부터 신경망"
 order: 2
-tags: [딥러닝, 신경망, numpy, python, 활성화함수, 밑바닥부터-신경망]
+tags: [딥러닝, NumPy, Python]
 summary: "층을 여러 개 쌓고 Layer_Dense 클래스로 묶은 뒤, ReLU·Sigmoid·tanh 활성화 함수를 붙여 봅니다."
 ---
 

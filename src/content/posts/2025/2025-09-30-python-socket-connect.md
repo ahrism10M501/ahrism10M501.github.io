@@ -3,7 +3,7 @@ title: "파이썬 소켓 1 - 소켓 만들고 연결하기"
 category: cs
 folder: "소켓 통신"
 order: 1
-tags: [Python, 소켓, 네트워크, TCP]
+tags: [네트워크, Python]
 summary: "파이썬 socket 모듈로 TCP 소켓을 만들고, 원하는 호스트에 연결했다가 닫는 과정을 정리했다"
 ---
 
