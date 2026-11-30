@@ -12,6 +12,25 @@ function collectErrors(page) {
 test.describe('desktop shell', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
+  test('home shortcuts open the three newest published posts', async ({ page, request }) => {
+    const files = await (await request.get('./fs.json')).json();
+    const latest = files.filter((file) => !file.lk && file.u.startsWith('/posts/') && ['md', 'ipynb'].includes(file.k))
+      .sort((a, b) => (b.d ?? '').localeCompare(a.d ?? '') || a.p.localeCompare(b.p))
+      .slice(0, 3);
+    await page.goto('./');
+    const shortcuts = page.locator('.desk-recent a');
+    await expect(shortcuts).toHaveCount(3);
+    await expect(shortcuts).toHaveText(latest.map((file) => file.ti));
+    for (let i = 0; i < latest.length; i++) {
+      await expect(shortcuts.nth(i)).toHaveAttribute('href', latest[i].u);
+    }
+    await shortcuts.first().dblclick();
+    await expect(page).toHaveURL(new URL(latest[0].u, page.url()).href);
+    await expect(page.locator('.window.is-focused')).toBeVisible();
+    await page.reload();
+    await expect(shortcuts).toHaveCount(0);
+  });
+
   test('Twinkle notes can be moved, folded and reopened from the desktop', async ({ page }) => {
     await page.goto('./');
     const widget = page.getByRole('region', { name: '스티키 노트' });
@@ -204,6 +223,15 @@ test.describe('desktop shell', () => {
 
 test.describe('narrow screen', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('a recent post shortcut opens with one tap', async ({ page }) => {
+    await page.goto('./');
+    const shortcut = page.locator('.desk-recent a').first();
+    const url = new URL(await shortcut.getAttribute('href'), page.url()).href;
+    await shortcut.tap();
+    await expect(page).toHaveURL(url);
+    await expect(page.locator('.window.is-focused')).toHaveClass(/is-maximized/);
+  });
 
   test('opens a constellation on mobile and follows a connected star', async ({ page }) => {
     await page.goto('./projects/a0912-xr-teleop/');

@@ -74,7 +74,7 @@ const CLIENT_ICONS = [
     <div class="workspace">
       <Dock />
       <main class="desktop" id="desktop" aria-label="데스크톱">
-        <DesktopIcons />
+        <DesktopIcons showRecent={canonical === "/"} />
         <StickyNotes />
         <div class="windows" id="windows"><slot /></div>
       </main>

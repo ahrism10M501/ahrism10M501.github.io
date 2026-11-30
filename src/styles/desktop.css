@@ -215,6 +215,12 @@ a { color: inherit; }
   overflow-wrap: anywhere;
 }
 .desk-icon.is-selected .desk-label { background: var(--accent); color: var(--on-accent); text-shadow: none; }
+.desk-recent .desk-label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
 .desk-file {
   width: 56px;
   height: 56px;

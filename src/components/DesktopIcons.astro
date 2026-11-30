@@ -1,25 +1,41 @@
 ---
 import FolderGlyph from "./FolderGlyph.astro";
 import Icon from "./Icon.astro";
-import { getVfs, findNode, type VDir } from "../lib/vfs";
+import { iconFor } from "../lib/icons";
+import { getVfs, findNode, walk, type VDir, type VFile } from "../lib/vfs";
+
+interface Props { showRecent: boolean }
+const { showRecent } = Astro.props;
 
 // 데스크톱에 놓을 것. 위치는 사용자가 끌어서 바꾸면 localStorage에 남는다.
 const root = await getVfs();
-const folder = (id: string) => {
-  const dir = findNode(root, `~/${id}`) as VDir;
-  return { id, label: id, path: dir.path, url: dir.url, meta: dir.meta };
-};
-const items = ["posts", "twinkle", "projects", "cv"].map(folder);
+const folder = (id: string) => findNode(root, `~/${id}`) as VDir;
+const posts = folder("posts");
+const items = ["twinkle", "projects", "cv"].map(folder);
+const recent = showRecent ? walk(posts)
+  .filter((node): node is VFile => node.type === "file" && !node.link)
+  .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "") || a.path.localeCompare(b.path))
+  .slice(0, 3) : [];
 const links = [{ id: "github", label: "GitHub.url", url: "https://github.com/ahrism10M501" }];
 ---
 <ul class="desktop-icons" aria-label="데스크톱 아이콘">
-  {items.map((it) => (
-    <li class="desk-icon" data-icon={it.id}>
-      <a href={it.url} data-open={it.path} draggable="false" title={it.meta.description}>
-        <FolderGlyph meta={it.meta} />
-        <span class="desk-label">{it.label}</span>
-      </a>
-    </li>
+  {[posts, ...items].map((it) => (
+    <>
+      <li class="desk-icon" data-icon={it.name}>
+        <a href={it.url} data-open={it.path} draggable="false" title={it.meta.description}>
+          <FolderGlyph meta={it.meta} />
+          <span class="desk-label">{it.name}</span>
+        </a>
+      </li>
+      {it === posts && recent.map((file, index) => (
+        <li class="desk-icon desk-recent" data-icon={`recent-${index + 1}`}>
+          <a href={file.url} data-open={file.path} draggable="false" title={file.title ?? file.name}>
+            <span class="desk-file"><Icon name={iconFor(file.kind)} size={26} /></span>
+            <span class="desk-label">{file.title ?? file.name}</span>
+          </a>
+        </li>
+      ))}
+    </>
   ))}
   {links.map((it) => (
     <li class="desk-icon" data-icon={it.id}>
