@@ -437,6 +437,10 @@ export function initWindowManager() {
     if (existing) return focus(existing, mode === "push" ? "push" : "none");
     if (req.path === "app:terminal") return openTerminal();
     if (req.path === "app:settings") return openSettings();
+    if (req.kind === "url" && req.url?.startsWith("https://")) {
+      window.open(req.url, "_blank", "noopener");
+      return;
+    }
     await explorerReady;
     const kind = req.kind ?? kindOf(req.path);
     if (kind && CLIENT_APPS[kind]) return openClientApp(req, kind);
@@ -711,7 +715,7 @@ export function initWindowManager() {
 
   // 내부 링크 미리 받아 두기: 마우스를 올리면 그 페이지를 캐시에
   document.addEventListener("pointerover", (e) => {
-    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("#explorer a[href], .desk-icon a[href]:not([data-external]), .window a[href^='/']");
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("#explorer a[href^='/'], .desk-icon a[href]:not([data-external]), .window a[href^='/']");
     if (a) fetchPage(new URL(a.href).pathname).catch(() => {});
   });
 

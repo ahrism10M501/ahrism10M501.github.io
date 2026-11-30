@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { renderMarkdown } from "./markdown";
 import { categories, entryDate, segmentOf } from "./taxonomy";
+import { linkLabel } from "./link-label";
 
 export type FileKind = "md" | "ipynb" | "twinkle" | "pdf" | "image" | "code" | "text" | "url";
 
@@ -266,6 +267,13 @@ async function build(): Promise<VDir> {
       kind: "md", url: e.id === "cv" ? "/cv/" : `/cv/${e.id}/`, title: e.data.title, ref: { collection: "cv", id: e.id },
       size: fileSize(e.filePath),
     });
+    if (e.id === "links") {
+      for (const [key, value] of Object.entries(e.data.links)) {
+        const url = URL.parse(value);
+        if (url?.protocol !== "https:") continue;
+        insert(root, ["cv", `${linkLabel(key)}.url`], { kind: "url", url: url.href });
+      }
+    }
   }
 
   // cv.pdf 는 빌드 마지막에 cv.md 로 만든다 (scripts/cv-pdf.mjs)
