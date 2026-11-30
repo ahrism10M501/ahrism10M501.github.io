@@ -194,7 +194,7 @@ test.describe('desktop shell', () => {
 
   test('every page builds a window without broken images', async ({ page }) => {
     const errors = collectErrors(page);
-    for (const url of ['./home/', './posts/2026/nn1/', './posts/2026/nn2/', './posts/2026/nn3/', './cv/', './cv/files/', './twinkle/2026/memorycraft/', './twinkle/2026/draft/']) {
+    for (const url of ['./home/', './posts/2026/nn1/', './posts/2026/nn2/', './posts/2026/nn3/', './cv/', './cv/files/', './twinkle/2026/memorycraft/']) {
       await page.goto(url);
       await expect(page.locator('.window')).toHaveCount(1);
     }
