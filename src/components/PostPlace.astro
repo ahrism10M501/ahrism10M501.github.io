@@ -46,3 +46,8 @@ const shortTitle = (f?: VFile) => f?.title ?? f?.name ?? "";
     ) : <span />}
   </nav>
 )}
+{part === "series" && file.id && (
+  <button type="button" class="doc-constellation" data-constellation={file.id}>
+    <Icon name="orbit" size={16} />별자리에서 보기
+  </button>
+)}

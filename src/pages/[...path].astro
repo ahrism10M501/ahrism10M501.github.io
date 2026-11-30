@@ -7,6 +7,7 @@ import EditorView from "../components/EditorView.astro";
 import NotebookView from "../components/NotebookView.astro";
 import { getVfs, walk, findNode, parentPath, type VDir, type VNode } from "../lib/vfs";
 import { iconFor } from "../lib/icons";
+import { shareMetadata } from "../lib/share-metadata";
 
 export async function getStaticPaths() {
   const root = await getVfs();
@@ -22,8 +23,9 @@ const ancestors: VDir[] = [];
 for (let p = parentPath(node.path); p; p = parentPath(p)) ancestors.unshift(findNode(root, p) as VDir);
 const title = node.type === "dir" ? (node.path === "~" ? "홈" : (node.label ?? node.name)) : node.name;
 const docTitle = node.type === "file" && node.title ? node.title : title;
+const metadata = await shareMetadata(node);
 ---
-<Desktop title={`${docTitle} — ahrism`}>
+<Desktop title={`${docTitle} — ahrism`} canonical={node.url} article={node.type === "file"} {...metadata}>
   {node.type === "dir" ? (
     <Window path={node.path} url={node.url} title={title} docTitle={docTitle} kind="dir" icon="folder" app="files">
       <FilesView dir={node} ancestors={ancestors} />

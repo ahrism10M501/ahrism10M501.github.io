@@ -1,0 +1,38 @@
+---
+import { getCollection } from "astro:content";
+import { entryDate } from "../lib/taxonomy";
+import { markdownExcerpt } from "../lib/share-metadata";
+import { getVfs, findNode, walk } from "../lib/vfs";
+import Icon from "./Icon.astro";
+
+const root = await getVfs();
+const folder = findNode(root, "~/twinkle");
+const files = new Map(walk(root).flatMap((node) => node.type === "file" && !node.link && node.id ? [[node.id, node]] as const : []));
+const categories = { thought: "생각", idea: "아이디어", debug: "디버깅", log: "기록" };
+const notes = (await getCollection("twinkle"))
+  .map((entry) => ({ entry, file: files.get(`twinkle/${entry.id}`), date: entryDate(entry)?.getTime() ?? 0 }))
+  .sort((a, b) => b.date - a.date)
+  .slice(0, 3);
+---
+{folder && notes.length > 0 && (
+  <section class="sticky-notes" aria-label="스티키 노트">
+    <button class="sticky-toggle" type="button" aria-expanded="false" aria-controls="sticky-note-list">
+      <Icon name="sticky-note" size={16} />
+      <span>스티키 노트</span>
+      <Icon name="chevron-down" size={15} class="sticky-chevron" />
+    </button>
+    <button class="sticky-grip" type="button" aria-label="스티키 노트 위치 이동 (방향키)" title="끌어서 이동 · 방향키로 이동 · Home으로 위치 초기화">
+      <Icon name="grip" size={16} />
+    </button>
+    <div id="sticky-note-list" class="sticky-note-list" hidden>
+      {notes.map(({ entry, file }) => file && (
+        <a class="sticky-note" data-category={entry.data.category} data-desktop-open={file.path} href={file.url}>
+          <span>{categories[entry.data.category]}</span>
+          <strong>{entry.data.title}</strong>
+          {entry.body && <p>{markdownExcerpt(entry.body.slice(0, 1800))}</p>}
+        </a>
+      ))}
+      <a class="sticky-all" href={folder.url} data-desktop-open={folder.path}>Twinkle 전체 보기</a>
+    </div>
+  </section>
+)}

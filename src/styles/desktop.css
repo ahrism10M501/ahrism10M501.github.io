@@ -428,6 +428,8 @@ body.explorer-closed .explorer { display: none; }
   .explorer-resize { display: none; }
   .tree-row { height: 32px; }
   .clock-date { display: none; }
+  :root { --topbar-h: 46px; }
+  .topbar-btn { min-width: 44px; height: 44px; justify-content: center; }
   .topbar-status svg:not(:last-child) { display: none; }
 }
 

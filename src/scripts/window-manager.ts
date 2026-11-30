@@ -267,7 +267,8 @@ export function initWindowManager() {
 
   // ── 끌기 (+ 가장자리 스냅) ──
   function startDrag(win: Win, e: PointerEvent) {
-    if (e.button !== 0 || (e.target as HTMLElement).closest("button") || isNarrow()) return;
+    if (e.button !== 0 || (e.target as HTMLElement).closest("button") || isNarrow()
+      || document.body.classList.contains("constellation-active")) return;
     const layerBox = layer.getBoundingClientRect();
     const sx = e.clientX, sy = e.clientY;
     let start = { ...win.rect };

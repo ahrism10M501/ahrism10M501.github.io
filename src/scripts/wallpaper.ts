@@ -2,6 +2,7 @@
 // 탐색기에서 파일 위에 올리면(shell:hover-node) 그 글과 이웃이 빛난다.
 // 설정: 배경화면 graph | gradient | solid, 움직임 줄이기, 강조색·테마를 따라 색이 바뀐다.
 import type { GraphData, GraphNode } from "../lib/graph";
+import { loadWallpaperGraph } from "./wallpaper-graph";
 import { BlackHole, blackHoleTime, type BlackHoleOptions } from "./black-hole";
 import { getSettings, onSettings, reducedMotion, resolvedTheme, type Theme } from "./settings";
 
@@ -116,16 +117,16 @@ function eccentricAnomaly(mean: number, eccentricity: number) {
 }
 
 // 그래프는 글 수만큼 커지므로 페이지에 넣지 않고 /wallpaper-graph.json 하나를 받아 캐시한다.
-let wallpaperReady: Promise<((options: BlackHoleOptions | null) => void) | undefined> | undefined;
+type StarPosition = (id: string, x: number, y: number) => void;
+let wallpaperReady: ReturnType<typeof loadWallpaper> | undefined;
 
 export function initWallpaper() {
   return wallpaperReady ??= loadWallpaper();
 }
 
 export async function triggerBlackHole(options: BlackHoleOptions | null = {}) {
-  const play = await initWallpaper();
-  play?.(options);
-  return Boolean(play);
+  const wallpaper = await initWallpaper();
+  return wallpaper?.play(options) ?? false;
 }
 
 async function loadWallpaper() {
@@ -133,7 +134,7 @@ async function loadWallpaper() {
   if (!canvas) return;
   let graph: GraphData;
   try {
-    graph = await (await fetch("/wallpaper-graph.json")).json();
+    graph = await loadWallpaperGraph();
   } catch {
     return;
   }
@@ -207,6 +208,7 @@ function start(canvas: HTMLCanvasElement, graph: GraphData) {
   let reduced = reducedMotion();
   let playback: { started: number; options: BlackHoleOptions } | undefined;
   let blackHole: BlackHole | undefined;
+  let constellation: { source: number; stars: Set<number>; position: StarPosition; started: number } | undefined;
   const still = () => reduced && !style.alwaysRotate && !playback;
   let enabled = Boolean(preview) || getSettings().wallpaper === "graph";
   let ACCENT = cssColor("--accent");
@@ -225,7 +227,7 @@ function start(canvas: HTMLCanvasElement, graph: GraphData) {
     cx = desk ? desk.left + desk.width / 2 : w / 2;
     cy = desk ? desk.top + desk.height / 2 : h / 2;
     radius = Math.min(desk?.width ?? w, desk?.height ?? h) * style.radius;
-    if (still() && enabled) draw(lastT);
+    if (still() && (enabled || constellation)) draw(lastT);
   };
   window.addEventListener("resize", resize);
 
@@ -295,6 +297,13 @@ function start(canvas: HTMLCanvasElement, graph: GraphData) {
       const target = focus < 0 ? 0 : i === focus ? 1 : neighbors[focus].has(i) ? 0.6 : 0;
       p.glow += (target - p.glow) * 0.12;
     });
+    if (constellation) {
+      const { stars, position } = constellation;
+      for (const i of stars) {
+        const point = projected[i];
+        position(graph.nodes[i].id, point.x, point.y);
+      }
+    }
     if (blackHoleTime !== undefined) {
       const simulation = blackHole ??= new BlackHole(projected, cx, cy, scale, playback?.options);
       simulation.advance(blackHoleTime);
@@ -306,18 +315,30 @@ function start(canvas: HTMLCanvasElement, graph: GraphData) {
     }
 
     const base = 0.55 + 0.25 * breath;
+    const progress = constellation ? Math.min(1, (performance.now() - constellation.started) / 700) : 0;
+    const reveal = constellation && reduced ? 1 : progress * progress * (3 - 2 * progress);
+    const shimmer = constellation ? 0.5 + 0.5 * Math.sin(t * 0.65) : 0;
+    const exploredLabels: { text: string; x: number; y: number; radius: number }[] = [];
     for (const [a, b, wgt] of graph.edges) {
       const pa = projected[a], pb = projected[b];
       const opacity = Math.min(pa.opacity, pb.opacity);
       if (opacity <= 0) continue;
       const lit = Math.max(pts[a].glow, pts[b].glow) * (focus === a || focus === b ? 1 : 0.3);
-      if (wgt < style.minWeight && lit <= 0.05) continue;
+      const connected = constellation && (
+        a === constellation.source && constellation.stars.has(b) ||
+        b === constellation.source && constellation.stars.has(a)
+      );
+      const normallyVisible = wgt >= style.minWeight || lit > 0.05;
+      if (!normallyVisible && (!connected || !reveal)) continue;
       const col = style.starlight ? (theme === "light" ? LIGHT_LINE : WHITE) : lit > 0.05 ? ACCENT : ACCENT2;
       const depthAlpha = style.starlight ? (pa.s + pb.s) / 2 : 1;
       const tagAlpha = graph.nodes[b].kind === "tag" ? 0.5 : 1;
-      const alpha = Math.min(1, (0.07 + 0.22 * wgt) * base * style.edgeAlpha * depthAlpha * tagAlpha + lit * 0.5) * opacity;
+      const normalAlpha = (0.07 + 0.22 * wgt) * base * style.edgeAlpha * depthAlpha * tagAlpha + lit * 0.5;
+      const brighterAlpha = Math.min(1, normalAlpha + 0.31 + 0.05 * shimmer);
+      const restingAlpha = normallyVisible ? Math.min(1, normalAlpha) : 0;
+      const alpha = (connected ? restingAlpha + (brighterAlpha - restingAlpha) * reveal : restingAlpha) * opacity;
       ctx!.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},${alpha})`;
-      ctx!.lineWidth = (0.6 + wgt * 1.2) * style.edgeWidth + lit;
+      ctx!.lineWidth = (0.6 + wgt * 1.2) * style.edgeWidth + lit + (connected ? 0.45 * reveal : 0);
       if (style.lineGlow) {
         ctx!.shadowColor = `rgba(${col[0]},${col[1]},${col[2]},${alpha})`;
         ctx!.shadowBlur = style.lineGlow * dpr;
@@ -336,19 +357,32 @@ function start(canvas: HTMLCanvasElement, graph: GraphData) {
       const spectral = style.orbitSpeed ? spectralTypes[i] : undefined;
       const pulse = 1 + style.pulse * Math.sin(t * 0.9 + p.phase);
       const size = spectral === undefined ? (style.dot + Math.sqrt(p.deg) * style.degree) * star.size : style.dot * SPECTRAL_SIZES[spectral];
-      const r = size * q.s * pulse * (1 + p.glow * 0.8);
+      const highlighted = constellation && (i === constellation.source || constellation.stars.has(i));
+      const emphasis = highlighted ? reveal : 0;
+      const radiusFactor = 1 + 1.6 * emphasis;
+      const r = size * q.s * pulse * (1 + p.glow * 0.8) * radiusFactor;
       const col = spectral === undefined
         ? (style.starlight || n.kind === "project" || n.kind === "tag" ? tintStar(star.color, ACCENT) : n.kind === "twinkle" ? VIOLET : ACCENT)
         : starPalette[spectral];
-      const alpha = Math.min(1, (0.28 + 0.2 * breath) * q.s * style.dotAlpha * star.brightness + p.glow * 0.6) * q.opacity;
+      const light = (0.28 + 0.2 * breath) * q.s * style.dotAlpha * star.brightness + p.glow * 0.6;
+      const alpha = Math.min(1, light * (1 + emphasis)) * q.opacity;
+      const dotColor = `${col[0]},${col[1]},${col[2]}`;
+      if (emphasis > 0) {
+        const outer = r + 13 + 2 * shimmer;
+        const halo = ctx!.createRadialGradient(q.x, q.y, r * 0.45, q.x, q.y, outer);
+        halo.addColorStop(0, `rgba(${dotColor},${(0.23 + 0.05 * shimmer) * emphasis})`);
+        halo.addColorStop(1, `rgba(${dotColor},0)`);
+        ctx!.fillStyle = halo;
+        ctx!.fillRect(q.x - outer, q.y - outer, outer * 2, outer * 2);
+        exploredLabels.push({ text: n.kind === "tag" ? "#" + n.title : n.title, x: q.x, y: q.y, radius: r });
+      }
       if (style.starGlow || p.glow > 0.05) {
-        ctx!.shadowColor = `rgba(${col[0]},${col[1]},${col[2]},${style.starGlow ? alpha : p.glow * q.opacity})`;
+        ctx!.shadowColor = `rgba(${dotColor},${style.starGlow ? alpha : p.glow * q.opacity})`;
         ctx!.shadowBlur = style.starGlow * star.halo * q.s * dpr * (theme === "light" ? 0.48 : 1) + 18 * p.glow;
       }
       // 멀리 돌아간 점만 바깥 30% 구간에서 서서히 초점이 흐려진다.
       const blur = style.peripheralBlur && Math.min(1, Math.max(0, q.z * 2.4))
         * Math.max(0, (Math.hypot(p.x, p.y) - 0.7) / 0.3) * (1 - p.glow);
-      const dotColor = `${col[0]},${col[1]},${col[2]}`;
       const softRadius = r * (1 + 0.8 * blur);
       if (blur > 0.01) {
         const gradient = ctx!.createRadialGradient(q.x, q.y, r * (1 - 0.65 * blur), q.x, q.y, softRadius);
@@ -362,13 +396,14 @@ function start(canvas: HTMLCanvasElement, graph: GraphData) {
       ctx!.arc(q.x, q.y, softRadius, 0, Math.PI * 2);
       ctx!.fill();
       ctx!.shadowBlur = 0;
-      if (p.glow > 0.4 && i === focus) {
+      if (!highlighted && p.glow > 0.4 && i === focus) {
         ctx!.font = "500 12px Pretendard Variable, system-ui, sans-serif";
         const labelColor = theme === "light" ? "20,22,28" : "237,237,237";
         ctx!.fillStyle = `rgba(${labelColor},${p.glow * 0.9 * q.opacity})`;
         ctx!.fillText(n.title, q.x + r + 6, q.y + 4);
       }
     });
+    if (exploredLabels.length) drawConstellationLabels(ctx!, exploredLabels, w, theme === "light", reveal);
     if (blackHoleTime !== undefined && holeCenter) {
       blackHole?.draw(ctx!, projected, holeCenter, Math.max(8, radius * 0.095), scale, blackHoleTime);
     }
@@ -399,7 +434,7 @@ function start(canvas: HTMLCanvasElement, graph: GraphData) {
   const run = (resizeCanvas = true) => {
     cancelAnimationFrame(raf);
     canvas.toggleAttribute("data-black-hole", Boolean(playback));
-    if (!enabled && !playback) {
+    if (!enabled && !playback && !constellation) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       return;
@@ -418,11 +453,68 @@ function start(canvas: HTMLCanvasElement, graph: GraphData) {
     run();
   });
   run();
-  return (options: BlackHoleOptions | null) => {
-    playback = options ? { started: performance.now(), options } : undefined;
-    blackHole = undefined;
-    run(!enabled || !w);
+  return {
+    play(options: BlackHoleOptions | null) {
+      if (options && constellation) return false;
+      playback = options ? { started: performance.now(), options } : undefined;
+      blackHole = undefined;
+      run(!enabled || !w);
+      return true;
+    },
+    explore(id: string, ids: string[], position: StarPosition) {
+      const source = indexOf.get(id);
+      if (source === undefined) return;
+      const stars = new Set(ids.flatMap((id) => {
+        const index = indexOf.get(id);
+        return index === undefined ? [] : [index];
+      }));
+      constellation = { source, stars, position, started: performance.now() };
+      playback = undefined;
+      blackHole = undefined;
+      run(false);
+      if (!still()) draw(lastT);
+      return () => {
+        constellation = undefined;
+        run(false);
+      };
+    },
   };
+}
+
+function drawConstellationLabels(
+  ctx: CanvasRenderingContext2D,
+  labels: { text: string; x: number; y: number; radius: number }[],
+  width: number,
+  light: boolean,
+  opacity: number,
+) {
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  ctx.font = "500 11px Pretendard Variable, system-ui, sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = light ? "rgba(250,251,253,0.85)" : "rgba(12,12,18,0.85)";
+  ctx.fillStyle = light ? "#303746" : "#e4e3ee";
+  const placed: { left: number; right: number; y: number }[] = [];
+  for (const label of labels) {
+    const gap = label.radius + 6;
+    const textWidth = Math.min(180, ctx.measureText(label.text).width);
+    const right = Math.min(width - textWidth - 6, label.x + gap);
+    const left = Math.max(6, label.x - gap - textWidth);
+    const candidates = [
+      { left: right, y: label.y },
+      { left, y: label.y },
+      { left: right, y: label.y + 15 },
+      { left, y: label.y - 15 },
+    ];
+    const position = candidates.find(({ left, y }) => !placed.some((box) =>
+      Math.abs(box.y - y) < 13 && left < box.right + 4 && left + textWidth + 4 > box.left)) ?? candidates[0];
+    ctx.strokeText(label.text, position.left, position.y, textWidth);
+    ctx.fillText(label.text, position.left, position.y, textWidth);
+    placed.push({ ...position, right: position.left + textWidth });
+  }
+  ctx.restore();
 }
 
 // 작은 그래프라 시작할 때 힘 기반 배치를 한 번 돌린다. 결과는 [-1, 1] 범위.

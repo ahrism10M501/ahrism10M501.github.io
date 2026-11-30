@@ -12,6 +12,29 @@ function collectErrors(page) {
 test.describe('desktop shell', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
+  test('Twinkle notes can be moved, folded and reopened from the desktop', async ({ page }) => {
+    await page.goto('./');
+    const widget = page.getByRole('region', { name: '스티키 노트' });
+    const toggle = widget.getByRole('button', { name: '스티키 노트', exact: true });
+    const grip = widget.getByRole('button', { name: /위치 이동/ });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const before = await widget.boundingBox();
+    const handle = await grip.boundingBox();
+    await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(handle.x - 84, handle.y + 86, { steps: 5 });
+    await page.mouse.up();
+    const after = await widget.boundingBox();
+    expect(after.x).toBeLessThan(before.x - 50);
+    await toggle.click();
+    await page.reload();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect((await widget.boundingBox()).x).toBeCloseTo(after.x);
+    await toggle.click();
+    await widget.getByRole('link', { name: /정체성과 학습/ }).click();
+    await expect(page).toHaveURL(/\/twinkle\/2026\/memorycraft\/$/);
+  });
+
   test('folder → Files window → document window, with URL and dock in sync', async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto('./');
@@ -182,6 +205,40 @@ test.describe('desktop shell', () => {
 test.describe('narrow screen', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
+  test('opens a constellation on mobile and follows a connected star', async ({ page }) => {
+    await page.goto('./projects/a0912-xr-teleop/');
+    const trigger = page.getByRole('button', { name: '별자리에서 보기' });
+    const source = page.locator('.window.is-focused');
+    const before = await source.boundingBox();
+    await trigger.tap();
+    const sky = page.locator('.constellation');
+    const star = sky.locator('.constellation-star[href="/projects/g1-kick/"]');
+    await expect(star).toBeVisible();
+    await expect(sky.locator(':scope > :not(.constellation-star)')).toHaveCount(0);
+    const position = await star.evaluate((el) => el.style.transform);
+    await expect.poll(() => star.evaluate((el) => el.style.transform)).not.toBe(position);
+    await expect(source.locator('.window-body')).toBeHidden();
+    await expect(source.locator('.window-titlebar')).toBeVisible();
+    const collapsed = await source.boundingBox();
+    expect(collapsed.height).toBeLessThanOrEqual(42);
+    expect(collapsed.width).toBeLessThan(before.width);
+    await page.keyboard.press('Escape');
+    await expect(sky).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(source.locator('.window-body')).toBeVisible();
+    expect(await source.boundingBox()).toEqual(before);
+    await trigger.tap();
+    await expect(sky).toBeVisible();
+    await page.touchscreen.tap(380, 720);
+    await expect(sky).toBeHidden();
+    await trigger.tap();
+    await expect(star).toBeVisible();
+    const { x, y, width, height } = await star.boundingBox();
+    await page.touchscreen.tap(x + width / 2, y + height / 2);
+    await expect(sky).toBeHidden();
+    await expect(page).toHaveURL(/\/projects\/g1-kick\/$/);
+  });
+
   test('one tap opens a full-screen window', async ({ page }) => {
     await page.goto('./');
     await page.locator('.desk-icon[data-icon="twinkle"] a').tap();
@@ -275,6 +332,32 @@ test.describe('dock with many windows', () => {
 
 test.describe('site plumbing', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('mobile top bar controls have room', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('./');
+    for (const button of await page.locator('.topbar button').all()) {
+      const { x, width, height } = await button.boundingBox();
+      expect(width).toBeGreaterThanOrEqual(44);
+      expect(height).toBeGreaterThanOrEqual(44);
+      expect(x + width).toBeLessThanOrEqual(320);
+    }
+    await expect(page.locator('.topbar-brand svg')).toBeVisible();
+    await expect(page.getByRole('link', { name: /^최근 글 / })).toHaveCount(0);
+  });
+
+  test('article has its own share preview and pane focus is visible', async ({ page }) => {
+    await page.goto('./posts/2026/nn1/');
+    await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /인공신경망1/);
+    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /딥러닝의 기초/);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https:\/\/ahrism10m501\.github\.io\/images\/2026\/nn1\//);
+    for (const selector of ['.editor-source', '.editor-preview']) {
+      const pane = page.locator(selector);
+      await pane.focus();
+      await expect(pane).toHaveCSS('outline-style', 'solid');
+    }
+  });
 
   test('old URLs redirect to the new ones', async ({ page }) => {
     for (const [from, to] of [
