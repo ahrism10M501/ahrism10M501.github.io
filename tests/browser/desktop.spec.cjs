@@ -50,8 +50,11 @@ test.describe('desktop shell', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect((await widget.boundingBox()).x).toBeCloseTo(after.x);
     await toggle.click();
-    await widget.getByRole('link', { name: /정체성과 학습/ }).click();
-    await expect(page).toHaveURL(/\/twinkle\/2026\/memorycraft\/$/);
+    const note = widget.locator('a.sticky-note').first();
+    await expect(note).toHaveAttribute('href', /^\/twinkle\/.+\/$/);
+    const url = new URL(await note.getAttribute('href'), page.url());
+    await note.click();
+    await expect(page).toHaveURL(url.href);
   });
 
   test('folder → Files window → document window, with URL and dock in sync', async ({ page }) => {

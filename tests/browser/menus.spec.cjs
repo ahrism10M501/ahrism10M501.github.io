@@ -133,11 +133,11 @@ test('clock menu: new posts since the last visit become notifications', async ({
 });
 
 test('calendar marks days with posts and lists them', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 3, 15, 12));
   await fresh(page);
   await page.locator('#clock-btn').click();
   const menu = page.locator('#clock-menu');
-  // 2026년 3월로
-  for (let i = 0; i < 8; i++) await menu.getByRole('button', { name: '이전 달' }).click();
+  await menu.getByRole('button', { name: '이전 달' }).click();
   await expect(menu.locator('.cal-title')).toHaveText('2026년 3월');
   await menu.getByRole('button', { name: /3월 24일, 글 1개/ }).click();
   await expect(menu.locator('.cal-day')).toContainText('인공신경망1');
