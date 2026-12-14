@@ -39,6 +39,8 @@ GoatCounter(`ahrism`). 첫 페이지는 count.js가, 창을 열거나 폴더를 
 
 ## 배포
 
+- 이메일 서명 그림 `public/assets/mail/`은 보낸 메일이 이 주소를 계속 불러온다. 옮기거나 지우거나 덮어쓰지 말 것(바꿀 때는 새 파일 이름으로 추가).
+
 `.github/workflows/deploy.yml`: `main` push → astro check → build(+cv.pdf) → Playwright → Pages. PR에서는 빌드·테스트만.
 
 할 일 목록: `docs/backlog.md`
