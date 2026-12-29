@@ -12,6 +12,7 @@ post_categories:
   programming: 프로그래밍
   cs: CS 기초
   hardware: 하드웨어
+  bci: BCI·신경공학
   tools: 도구·기타
 
 # (선택) 분야 폴더 모양. 빠지면 기본 폴더 아이콘·회색.
@@ -23,6 +24,7 @@ post_category_style:
   programming: { icon: code-xml, color: blue }
   cs: { icon: cpu, color: violet }
   hardware: { icon: circuit-board, color: amber }
+  bci: { icon: brain-circuit, color: violet }
   tools: { icon: wrench, color: gray }
 
 # twinkle 분류 = 스티키 노트 색
