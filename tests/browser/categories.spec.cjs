@@ -1,12 +1,21 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const { test, expect } = require('@playwright/test');
+const { parse } = require('yaml');
+
+const labels = parse(fs.readFileSync(path.join(__dirname, '../../src/data/labels.yml'), 'utf8'));
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
 test('posts shows category folders (labels.yml order) before year folders', async ({ page }) => {
   await page.goto('./posts/');
   const names = await page.locator('.window .files-item .files-name').allTextContents();
-  expect(names.slice(0, 6)).toEqual(['AI·머신러닝', '로봇 제어', '프로그래밍', 'CS 기초', '하드웨어', '도구·기타']);
-  expect(names.slice(-2)).toEqual(['2026', '2025']);
+  // 글이 없는 분야는 폴더가 없다. 분야·연도가 늘어도 순서 규칙만 검사한다.
+  const cats = Object.values(labels.post_categories).filter((label) => names.includes(label));
+  const years = names.filter((name) => /^\d{4}$/.test(name)).sort().reverse();
+  expect(cats.length).toBeGreaterThan(0);
+  expect(years.length).toBeGreaterThan(0);
+  expect(names).toEqual([...cats, ...years]);
 });
 
 test('a series folder lists posts in order and the post links to prev/next', async ({ page }) => {
